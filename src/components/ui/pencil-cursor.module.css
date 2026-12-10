@@ -1,0 +1,157 @@
+/* The pencil pointer and its trail. Both ignore the mouse, so nothing underneath changes. */
+
+.trail {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 120;
+  pointer-events: none;
+  display: none;
+}
+
+.pencil {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 121;
+  pointer-events: none;
+  transform-origin: 0 0;
+  opacity: 0;
+  display: none;
+  will-change: transform;
+  transition: opacity 0.15s ease;
+}
+
+:global(html[data-pencil]) .trail,
+:global(html[data-pencil]) .pencil {
+  display: block;
+}
+.pencil[data-shown] {
+  opacity: 1;
+}
+/* over a text field the pencil steps aside for the text cursor */
+.pencil[data-state="text"] {
+  opacity: 0;
+}
+
+.body {
+  position: absolute;
+  left: -6px;
+  top: -38px;
+  overflow: visible;
+  transform-origin: 6px 38px;
+  transition: transform 0.14s ease-out;
+}
+/* pressing: the pencil is pushed onto the paper */
+.pencil[data-pressed] .body {
+  transform: translate(0, 1.5px) scale(0.93);
+}
+
+.shadow {
+  fill: #292824;
+  opacity: 0.16;
+}
+.eraser {
+  fill: #b7785b;
+}
+.ferrule {
+  fill: #9a968b;
+}
+.wood {
+  fill: #eae4d7;
+}
+.shade {
+  fill: #9a968b;
+  opacity: 0.45;
+}
+.cone {
+  fill: #e8c99b;
+}
+.lead {
+  fill: #292824;
+}
+.line {
+  fill: none;
+  stroke: #292824;
+  stroke-width: 0.5;
+  opacity: 0.55;
+}
+/* a paper-coloured halo under the outline keeps the pencil readable on dark surfaces */
+.outline {
+  fill: none;
+  stroke: #292824;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  filter: drop-shadow(0 0 0.6px #f4f0e6) drop-shadow(0 0 0.6px #f4f0e6);
+}
+
+/* a small hand-drawn circle round the tip over a door, a frame or a project card */
+.ring {
+  position: absolute;
+  left: -16px;
+  top: -16px;
+  overflow: visible;
+}
+.ring path {
+  fill: none;
+  stroke: #292824;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  opacity: 0.7;
+  transition: stroke-dashoffset 0.35s ease-out, opacity 0.2s ease;
+}
+.pencil[data-state="door"] .ring path {
+  stroke-width: 1.4;
+  stroke-dashoffset: 0;
+  opacity: 0.85;
+}
+.pencil[data-state="frame"] .ring path {
+  stroke-dashoffset: 0;
+}
+
+/* the eraser in hand: the pencil is put away, a faint circle shows how wide it rubs */
+.eraser {
+  position: absolute;
+  left: -8px;
+  top: -24px;
+  overflow: visible;
+  display: none;
+  transform-origin: 8px 24px;
+  transition: transform 0.14s ease-out;
+}
+.rubber {
+  fill: #b7785b;
+}
+.sleeve {
+  fill: #eae4d7;
+}
+:global(html[data-tool="eraser"]) .body {
+  display: none;
+}
+:global(html[data-tool="eraser"]) .eraser {
+  display: block;
+}
+.pencil[data-pressed] .eraser {
+  transform: translate(0, 1px) scale(0.94);
+}
+:global(html[data-tool="eraser"]) .ring path {
+  stroke: #9a968b;
+  stroke-width: 1;
+  stroke-dashoffset: 0;
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pencil,
+  .body,
+  .eraser,
+  .ring path {
+    transition: none;
+  }
+}

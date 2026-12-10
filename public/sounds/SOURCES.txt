@@ -1,0 +1,4 @@
+footsteps-hallway.mp3
+  "Footsteps in a hallway" (freesound_community, id 47842), supplied by Arpit as
+  freesound_community-footsteps-in-a-hallway-47842.mp3. Used unedited; the site cuts single
+  steps out of it at play time (see src/components/sound/sound.ts, STEP_ONSETS).

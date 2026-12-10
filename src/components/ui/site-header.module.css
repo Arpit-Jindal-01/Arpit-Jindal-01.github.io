@@ -1,0 +1,187 @@
+.bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(12px, 2vw, 26px) clamp(14px, 3vw, 40px);
+  pointer-events: none;
+}
+.bar > * {
+  pointer-events: auto;
+}
+.left,
+.right {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 18px);
+}
+.logo,
+.back,
+.pill,
+.menuBtn,
+.item {
+  color: var(--graphite);
+  text-decoration: none;
+  font-family: var(--font-grotesk), sans-serif;
+}
+.logo {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-size: 15px;
+  border: 1.6px solid var(--graphite);
+  padding: 7px 9px 6px;
+  border-radius: 3px 5px 4px 6px;
+  background: var(--paper);
+}
+.back,
+.pill,
+.menuBtn {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.back {
+  border: 1.4px solid var(--graphite);
+  border-radius: 999px;
+  padding: 0 14px;
+  background: var(--paper);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.back:hover {
+  background: var(--graphite);
+  color: var(--paper);
+}
+.pill {
+  border: 1.4px solid var(--graphite);
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--paper);
+  transition: transform 0.2s ease;
+}
+.pill:hover,
+.logo:hover {
+  transform: translateY(-2px);
+}
+.menuBtn {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.logo:focus-visible,
+.back:focus-visible,
+.pill:focus-visible,
+.menuBtn:focus-visible,
+.item:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 4px;
+}
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  background: var(--paper);
+  display: grid;
+  align-items: safe center;
+  padding: 96px clamp(20px, 8vw, 120px) 40px;
+  overflow: auto;
+}
+.menu[hidden] {
+  display: none;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(4px, 1.2vh, 12px);
+}
+.item {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 4px 0;
+}
+.itemLabel {
+  font-size: clamp(30px, 5.4vw, 64px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  background-image: linear-gradient(var(--terracotta), var(--terracotta));
+  background-size: 0% 3px;
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  transition: background-size 0.35s ease;
+}
+.item:hover .itemLabel,
+.item:focus-visible .itemLabel,
+.item[aria-current="page"] .itemLabel {
+  background-size: 100% 3px;
+}
+.itemNote {
+  font-family: var(--font-caveat), cursive;
+  font-size: clamp(20px, 2vw, 26px);
+  color: var(--terracotta-ink);
+}
+@media (max-width: 560px) {
+  .pill {
+    display: none;
+  }
+  .back {
+    padding: 0 12px;
+  }
+}
+@media (max-width: 380px) {
+  .back {
+    font-size: 0;
+    gap: 0;
+  }
+  .back span {
+    font-size: 16px;
+  }
+}
+
+/* In rooms the page scrolls under the bar: give it a sheet of paper to sit on. */
+.bar[data-room] {
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(41, 40, 36, 0.08);
+}
+
+/* "Skip to content": hidden until a keyboard user tabs to it */
+.skipLink {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--graphite);
+  color: var(--paper);
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+.skipLink:focus-visible {
+  top: 12px;
+  outline: 2px solid var(--terracotta-ink);
+  outline-offset: 2px;
+}
+
+/* "Back to workshop" (in a project's notebook): just "workshop" on narrow phones */
+@media (max-width: 420px) {
+  .backLong {
+    display: none;
+  }
+}

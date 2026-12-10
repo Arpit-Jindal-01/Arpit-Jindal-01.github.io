@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import { Road } from "@/components/rooms/journey/Road";
+import { RoomShell } from "@/components/rooms/RoomShell";
+import { rooms } from "@/data/rooms";
+import styles from "@/components/rooms/room.module.css";
+
+const room = rooms.find((r) => r.slug === "journey")!;
+
+export const metadata: Metadata = {
+  title: "Journey — Arpit Jindal",
+  description: "Arpit Jindal's path so far: IIIT Naya Raipur, the SIGMOYD internship, HackBIOS 2K26 and every project, step by step.",
+};
+
+export default function Page() {
+  return (
+    <RoomShell room={room} intro={<p className={styles.lede}>Thirteen stops so far, from the first day at IIIT Naya Raipur to a first client. Scroll down and the pencil draws the road as you go.</p>}>
+      <Road />
+    </RoomShell>
+  );
+}

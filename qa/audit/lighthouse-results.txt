@@ -1,0 +1,16 @@
+/              mobile  P87 A100 BP100 SEO100  LCP 4.1 s  CLS 0  TBT 30 ms  largest-contentful-paint,interactive,
+/              desktop P100 A100 BP100 SEO100  LCP 0.4 s  CLS 0  TBT 0 ms  
+/work          mobile  P100 A100 BP100 SEO100  LCP 0.9 s  CLS 0  TBT 10 ms  
+/work          desktop P100 A100 BP100 SEO100  LCP 0.3 s  CLS 0  TBT 0 ms  
+/work/rms      mobile  P100 A100 BP100 SEO100  LCP 0.9 s  CLS 0  TBT 10 ms  
+/work/rms      desktop P100 A100 BP100 SEO100  LCP 0.2 s  CLS 0  TBT 0 ms  
+/about         mobile  P100 A100 BP100 SEO100  LCP 1.1 s  CLS 0  TBT 10 ms  
+/about         desktop P100 A100 BP100 SEO100  LCP 0.3 s  CLS 0  TBT 0 ms  
+/journey       mobile  P100 A100 BP100 SEO100  LCP 0.9 s  CLS 0  TBT 10 ms  
+/journey       desktop P100 A100 BP100 SEO100  LCP 0.7 s  CLS 0  TBT 20 ms  
+/toolbox       mobile  P100 A100 BP100 SEO100  LCP 0.9 s  CLS 0  TBT 10 ms  
+/toolbox       desktop P100 A100 BP100 SEO100  LCP 0.2 s  CLS 0  TBT 0 ms  
+/achievements  mobile  P100 A100 BP100 SEO100  LCP 1.1 s  CLS 0  TBT 10 ms  
+/achievements  desktop P100 A100 BP100 SEO100  LCP 0.3 s  CLS 0  TBT 0 ms  
+/contact       mobile  P100 A100 BP100 SEO100  LCP 0.9 s  CLS 0  TBT 10 ms  
+/contact       desktop P100 A100 BP100 SEO100  LCP 0.2 s  CLS 0  TBT 0 ms  

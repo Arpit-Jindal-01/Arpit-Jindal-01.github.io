@@ -1,0 +1,39 @@
+.page {
+  position: relative;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+
+
+
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(12px, 3vh, 28px);
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--font-caveat), cursive;
+  font-size: clamp(20px, 2vw, 26px);
+  color: var(--terracotta-ink);
+  z-index: 10;
+}
+
+/* narrow phones: "replay intro" sits bottom right, so the hint moves to the left instead of overlapping it */
+@media (max-width: 400px) {
+  .hint {
+    left: clamp(14px, 4vw, 30px);
+    transform: none;
+  }
+}

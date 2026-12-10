@@ -1,0 +1,100 @@
+.frame {
+  position: relative;
+  padding: clamp(8px, 1.1vw, 14px);
+  background: #fbf9f3;
+  box-shadow:
+    0 1px 0 rgba(41, 40, 36, 0.06),
+    0 14px 30px -18px rgba(41, 40, 36, 0.35);
+}
+.mat {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper-2);
+  outline: 1px solid rgba(41, 40, 36, 0.12);
+  display: grid;
+  place-items: center;
+}
+.img {
+  width: 100%;
+  height: 100%;
+  object-position: top center;
+  display: block;
+}
+.mat > svg {
+  width: 100%;
+  height: 100%;
+}
+.artLabel {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  font-family: var(--font-caveat), cursive;
+  font-size: 15px;
+  color: var(--pencil-ink);
+}
+.border {
+  position: absolute;
+  inset: -3px;
+  width: calc(100% + 6px);
+  height: calc(100% + 6px);
+  pointer-events: none;
+  overflow: visible;
+}
+.border path {
+  stroke: var(--graphite);
+  stroke-width: 1.3px;
+  stroke-linecap: round;
+  opacity: 0.78;
+  transition: opacity 0.3s ease;
+}
+
+/* ---- a living picture: the project's screens play inside the mat ---- */
+.live {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+.liveImg {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-position: top center;
+  background: var(--paper-2);
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 0.7s ease,
+    transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+:global([data-live]) .live {
+  opacity: 1;
+}
+/* screens load only once a picture comes alive */
+:global([data-live]) .liveImg {
+  display: block;
+}
+.liveImg[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.liveCount {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 3px 7px 2px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--graphite);
+}
+.liveCount:empty {
+  display: none;
+}

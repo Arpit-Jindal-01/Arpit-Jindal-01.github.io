@@ -1,0 +1,65 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--graphite);
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.toggle:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.toggle[aria-pressed="true"] {
+  color: var(--terracotta-ink);
+}
+.waves path {
+  animation: wave 1.6s ease-in-out infinite;
+}
+.waves path:last-child {
+  animation-delay: 0.3s;
+}
+@keyframes wave {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .waves path {
+    animation: none;
+  }
+}
+@media (max-width: 560px) {
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+/* a full finger's worth on touch screens */
+@media (pointer: coarse) {
+  .toggle {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+}

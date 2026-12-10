@@ -1,0 +1,1374 @@
+/* ================= the lobby: a 1200×720 drawing with HTML laid over it ================= */
+.lobby {
+  --vx: 0;
+  --vy: 0;
+  --vw: 1200;
+  --vh: 720;
+  --u: calc(100cqw / var(--vw));
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, calc((100svh - 76px) * 1200 / 720));
+  margin: -20px auto 40px;
+  overflow: hidden;
+}
+.cam {
+  position: relative;
+  aspect-ratio: var(--vw) / var(--vh);
+  transform-origin: 50% 62%;
+  transition: transform 1.3s cubic-bezier(0.3, 0, 0.15, 1);
+}
+.stage {
+  position: absolute;
+  inset: 0;
+}
+.place {
+  position: absolute;
+  left: calc((var(--x) - var(--vx)) / var(--vw) * 100%);
+  top: calc((var(--y) - var(--vy)) / var(--vh) * 100%);
+  width: calc(var(--w) / var(--vw) * 100%);
+  height: calc(var(--h) / var(--vh) * 100%);
+}
+.art {
+  overflow: visible;
+}
+
+/* ---- pencil ---- */
+.line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--graphite) 90%, var(--paper));
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  animation: draw 1.4s cubic-bezier(0.4, 0.1, 0.2, 1) both;
+  animation-delay: calc(0.12s * var(--i, 0) + 0.25s);
+}
+.heavy {
+  stroke: var(--graphite);
+  stroke-width: 2px;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.shade {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 0.8px;
+  opacity: 0.55;
+  animation: fade 0.9s ease both;
+  animation-delay: calc(0.12s * var(--i, 0) + 1s);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- watercolour, one region at a time ---- */
+.washes {
+  mix-blend-mode: multiply;
+}
+.wash {
+  opacity: 0;
+  transition: opacity 0.6s cubic-bezier(0.33, 0, 0.2, 1);
+}
+.wash[data-on] {
+  opacity: 1;
+}
+.wash[data-wash="spill"] {
+  transition-duration: 1.1s;
+}
+.sconce {
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  transition: opacity 0.5s;
+}
+[data-lit] .sconce,
+[data-open] .sconce {
+  opacity: 0.8;
+}
+[data-riding] .sconce {
+  animation: flicker 0.5s steps(2) infinite;
+}
+@keyframes flicker {
+  0% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* ---- the dial ---- */
+.stop {
+  font-family: var(--font-caveat), cursive;
+  font-size: 17px;
+  fill: var(--pencil-ink);
+  transition: fill 0.3s;
+}
+.stop[data-on] {
+  fill: var(--terracotta-ink);
+  font-weight: 700;
+}
+.needle {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 2.6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.readout {
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  fill: var(--graphite);
+}
+[data-riding] .readout {
+  fill: var(--terracotta-ink);
+}
+
+/* ---- the panel ---- */
+.btnArt {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 0.12s;
+}
+.btnArt[data-on] .line {
+  stroke: var(--graphite);
+  stroke-width: 2.2px;
+}
+.btnArt[data-down] {
+  transform: scale(0.86);
+}
+.engrave {
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  fill: var(--pencil-ink);
+}
+.slotHit {
+  fill: transparent;
+}
+.btn {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 2px;
+}
+.btnFace,
+.btnLabel,
+.mobileSlot,
+.ghMobile {
+  display: none;
+}
+.desc {
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  font-family: var(--font-caveat), cursive;
+  font-size: calc(var(--u) * 20);
+  line-height: 1;
+  color: var(--terracotta-ink);
+  pointer-events: none;
+}
+
+/* ---- inside the car ---- */
+.car {
+  overflow: hidden;
+  background: color-mix(in srgb, var(--paper) 86%, #c8b48f);
+  box-shadow: inset 0 18px 30px -18px rgba(41, 40, 36, 0.45);
+}
+.carArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scene {
+  stroke: color-mix(in srgb, var(--graphite) 70%, var(--paper));
+  stroke-width: 1.2px;
+  animation-delay: 0.9s;
+}
+.carBody {
+  position: absolute;
+  inset: 0;
+  padding: calc(var(--u) * 22) calc(var(--u) * 24);
+  font-size: max(11px, calc(var(--u) * 14));
+  line-height: 1.4;
+}
+[data-open] .carBody > * {
+  animation: rise 0.6s ease both;
+  animation-delay: calc(0.55s + 0.08s * var(--k, 0));
+}
+.carBody > :nth-child(2) {
+  --k: 1;
+}
+.carBody > :nth-child(3) {
+  --k: 2;
+}
+.carBody > :nth-child(4) {
+  --k: 3;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.floorNo {
+  margin: 0;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: max(10px, calc(var(--u) * 11));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pencil-ink);
+}
+.floorLine {
+  margin: 0.2em 0 0.5em;
+  font-family: var(--font-caveat), cursive;
+  font-size: max(19px, calc(var(--u) * 28));
+  font-weight: 600;
+  line-height: 1.02;
+  color: var(--graphite);
+  outline: none;
+}
+.items {
+  margin: 0 0 0.8em;
+  padding: 0;
+  list-style: none;
+}
+.items li {
+  padding-left: 1.1em;
+  position: relative;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+}
+.items li::before {
+  content: "✎";
+  position: absolute;
+  left: 0;
+  color: var(--terracotta-ink);
+}
+.cta {
+  padding: 0.45em 0.9em;
+  border: 1.4px solid var(--graphite);
+  border-radius: 999px;
+  background: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  color: var(--graphite);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.cta:hover {
+  background: var(--graphite);
+  color: var(--paper);
+}
+.cta:focus-visible,
+.paper:focus-visible,
+.notice:focus-visible,
+.cert:focus-visible,
+.plateLink:focus-visible,
+.copy:focus-visible,
+.engraved:focus-visible,
+.stamp:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+}
+.small {
+  margin: 0 0 0.6em;
+  font-size: max(11px, calc(var(--u) * 13));
+}
+.small a {
+  color: var(--terracotta-ink);
+  overflow-wrap: anywhere;
+}
+/* the blank sheet on the desk (positioned in car units) */
+.paper {
+  align-content: start;
+  --vx: 0;
+  --vy: 0;
+  --vw: 290;
+  --vh: 348;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.paperSheet {
+  width: 70%;
+  height: calc(var(--u) * 18);
+  min-height: 12px;
+  background: #fffdf7;
+  box-shadow:
+    0 0 0 1px rgba(41, 40, 36, 0.45),
+    0 4px 10px -4px rgba(41, 40, 36, 0.5);
+  transform: perspective(300px) rotateX(55deg) rotate(-4deg);
+  transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
+  animation: beckon 2.4s ease-in-out 1.6s infinite;
+}
+@keyframes beckon {
+  0%,
+  80%,
+  100% {
+    transform: perspective(300px) rotateX(55deg) rotate(-4deg);
+  }
+  88% {
+    transform: perspective(300px) rotateX(40deg) rotate(-2deg) translateY(-4px);
+  }
+}
+.paper:hover .paperSheet {
+  animation: none;
+  transform: perspective(300px) rotateX(20deg) rotate(-2deg) translateY(-8px);
+}
+.paperLabel {
+  font-family: var(--font-caveat), cursive;
+  font-size: max(17px, calc(var(--u) * 22));
+  line-height: 1;
+  color: var(--terracotta-ink);
+  white-space: nowrap;
+}
+
+/* ---- the doors ---- */
+.doors {
+  overflow: hidden;
+  pointer-events: none;
+}
+.door {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: var(--paper);
+  transition: transform 0.85s cubic-bezier(0.6, 0, 0.25, 1);
+}
+.doorL {
+  left: 0;
+}
+.doorR {
+  left: 50%;
+}
+[data-open] .doorL {
+  transform: translateX(-101%);
+}
+[data-open] .doorR {
+  transform: translateX(101%);
+}
+.doorLine {
+  animation-delay: 0.7s;
+}
+/* floors that should not exist sliding past the seam */
+.passing {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -40%;
+  height: 34%;
+  background: linear-gradient(to bottom, transparent, rgba(41, 40, 36, 0.2) 45%, rgba(232, 201, 155, 0.9) 50%, rgba(41, 40, 36, 0.2) 55%, transparent);
+  mix-blend-mode: multiply;
+  opacity: 0;
+}
+[data-riding] .passing {
+  opacity: 1;
+  animation: pass 0.42s linear infinite;
+}
+@keyframes pass {
+  to {
+    transform: translateY(420%);
+  }
+}
+[data-riding] .cam {
+  animation: shake 0.16s linear infinite;
+}
+@keyframes shake {
+  25% {
+    translate: 0.6px -0.8px;
+  }
+  50% {
+    translate: -0.7px 0.5px;
+  }
+  75% {
+    translate: 0.4px 0.9px;
+  }
+}
+/* the camera leans in once the doors open */
+@media (min-width: 900px) {
+  [data-camera] .cam {
+    transform: scale(1.06);
+  }
+}
+
+/* ---- on the walls ---- */
+.message {
+  margin: 0;
+  font-family: var(--font-caveat), cursive;
+  font-size: calc(var(--u) * 34);
+  line-height: 1.05;
+  color: var(--graphite);
+  clip-path: inset(0 100% 0 0);
+  animation: write 1.8s cubic-bezier(0.5, 0, 0.3, 1) 1.3s forwards;
+}
+.message span {
+  display: block;
+  margin-top: 0.15em;
+  color: var(--terracotta-ink);
+  font-size: 1.15em;
+}
+@keyframes write {
+  to {
+    clip-path: inset(0 -10% 0 0);
+  }
+}
+.notice,
+.cert,
+.plate {
+  animation: fade 0.8s ease both 1.6s;
+}
+.notice {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--u) * 6);
+  padding: calc(var(--u) * 16) calc(var(--u) * 16) calc(var(--u) * 12);
+  background: #fbf8f1;
+  box-shadow:
+    0 0 0 1px rgba(41, 40, 36, 0.2),
+    2px 10px 18px -12px rgba(41, 40, 36, 0.55);
+  rotate: -2deg;
+  color: var(--graphite);
+  text-decoration: none;
+  transition: rotate 0.3s;
+}
+.notice:hover,
+.notice:focus-visible {
+  rotate: 0deg;
+}
+.pin {
+  position: absolute;
+  top: calc(var(--u) * -6);
+  left: calc(50% - var(--u) * 7);
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 14);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d9a084, var(--terracotta) 60%, #7a4a35);
+  box-shadow: 0 2px 3px rgba(41, 40, 36, 0.4);
+}
+.noticeHead,
+.certHead {
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: max(10px, calc(var(--u) * 11));
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.noticeBody,
+.certBody {
+  font-family: var(--font-caveat), cursive;
+  font-size: max(15px, calc(var(--u) * 20));
+  line-height: 1.05;
+}
+.dest {
+  font-size: max(11px, calc(var(--u) * 12.5));
+  font-weight: 600;
+  color: var(--terracotta-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+.notice:hover .dest,
+.notice:focus-visible .dest,
+.cert:hover .dest,
+.cert:focus-visible .dest {
+  opacity: 1;
+  transform: none;
+}
+.plate {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: calc(var(--u) * 4);
+  border-radius: 4px;
+  background: linear-gradient(160deg, #c9a36d, #ead3a2 40%, #b8915c 75%, #d8b57e);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(41, 40, 36, 0.55),
+    inset 0 0 0 4px rgba(255, 245, 220, 0.35),
+    0 6px 14px -8px rgba(41, 40, 36, 0.6);
+  text-align: center;
+}
+.plateLink {
+  display: grid;
+  color: #3b2e1f;
+  text-decoration: none;
+  text-shadow: 0 1px 0 rgba(255, 240, 210, 0.7);
+}
+.plateName {
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: max(11px, calc(var(--u) * 15));
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.plateMail {
+  font-size: max(10px, calc(var(--u) * 12));
+  font-weight: 600;
+}
+.plateLink:hover .plateMail {
+  text-decoration: underline;
+}
+.copy {
+  padding: 1px 8px;
+  border: 1px solid rgba(59, 46, 31, 0.7);
+  border-radius: 999px;
+  background: rgba(255, 245, 220, 0.4);
+  font: inherit;
+  font-size: max(9px, calc(var(--u) * 10));
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #3b2e1f;
+  cursor: pointer;
+}
+.cert {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--u) * 8);
+  padding: calc(var(--u) * 14);
+  background: #fbf8f1;
+  box-shadow:
+    0 0 0 calc(var(--u) * 6) #e2d6bf,
+    0 0 0 calc(var(--u) * 7.5) var(--graphite),
+    3px 12px 18px -10px rgba(41, 40, 36, 0.5);
+  rotate: 1.2deg;
+  color: var(--graphite);
+  text-decoration: none;
+  text-align: center;
+}
+.cert::after {
+  /* a wax seal */
+  content: "";
+  justify-self: center;
+  width: calc(var(--u) * 26);
+  height: calc(var(--u) * 26);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #d38a6b, var(--terracotta) 55%, #8a5038);
+  opacity: 0.85;
+}
+.engraved {
+  border-radius: 4px;
+}
+.tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: var(--graphite);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.engraved:hover .tip,
+.engraved:focus-visible .tip {
+  opacity: 1;
+}
+
+/* ================= the paper, unfolded ================= */
+.sheetLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+  backdrop-filter: blur(3px) grayscale(0.6);
+  animation: fade 0.4s ease both;
+}
+.sheet {
+  position: relative;
+  width: min(660px, 100%);
+  max-height: calc(100svh - 32px);
+  overflow: auto;
+  padding: clamp(22px, 4vw, 44px) clamp(20px, 4vw, 48px) clamp(24px, 3vw, 36px);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 33px, rgba(122, 140, 170, 0.18) 33px 34px),
+    linear-gradient(to right, transparent 0 40px, rgba(183, 120, 91, 0.25) 40px 41px, transparent 41px),
+    #fffdf7;
+  box-shadow:
+    0 0 0 1px rgba(41, 40, 36, 0.25),
+    0 30px 60px -30px rgba(41, 40, 36, 0.6);
+  transform-origin: 50% 0;
+  animation: unfold 0.75s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) translateY(30%) rotateX(-80deg) scale(0.35);
+  }
+  45% {
+    opacity: 1;
+  }
+}
+.crease {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(41, 40, 36, 0.14);
+  animation: fade 1.4s ease reverse forwards 0.4s;
+}
+.sheet[data-folding] {
+  animation: fold 0.55s cubic-bezier(0.6, 0, 0.6, 1) forwards;
+}
+@keyframes fold {
+  50% {
+    transform: perspective(1400px) rotateX(70deg) scaleY(0.55);
+  }
+  to {
+    opacity: 0;
+    transform: perspective(1400px) rotateX(88deg) scale(0.25);
+  }
+}
+.close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--graphite);
+  cursor: pointer;
+}
+.close:hover {
+  background: rgba(41, 40, 36, 0.08);
+}
+.sheetTitle {
+  margin: 0 0 6px;
+  font-family: var(--font-caveat), cursive;
+  font-size: clamp(32px, 4vw, 42px);
+  font-weight: 600;
+}
+.how {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--pencil-ink);
+}
+.form {
+  display: grid;
+  gap: 14px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.field {
+  display: grid;
+  gap: 2px;
+}
+.field label {
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pencil-ink);
+}
+.opt {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 4px 2px;
+  border: 0;
+  border-bottom: 1.5px solid var(--graphite);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-caveat), cursive;
+  font-size: 24px;
+  line-height: 34px;
+  color: var(--graphite);
+}
+.field textarea {
+  resize: vertical;
+  border: 1.5px solid color-mix(in srgb, var(--graphite) 40%, transparent);
+  padding: 0 8px;
+  background: transparent;
+}
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--terracotta);
+  box-shadow: 0 2px 0 -0.5px var(--terracotta);
+}
+.field[data-bad] input,
+.field[data-bad] textarea {
+  border-color: var(--terracotta-ink);
+}
+.err {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: var(--terracotta-ink);
+}
+.err::before {
+  content: "↳ ";
+}
+.errSum {
+  margin: 0;
+  font-weight: 600;
+  color: var(--terracotta-ink);
+}
+.stamp {
+  justify-self: end;
+  display: grid;
+  justify-items: center;
+  margin-top: 6px;
+  padding: 12px 22px 10px;
+  border: 2px dashed var(--terracotta-ink);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--terracotta) 12%, #fffdf7);
+  box-shadow:
+    inset 0 0 0 4px #fffdf7,
+    inset 0 0 0 5.5px var(--terracotta-ink);
+  color: var(--terracotta-ink);
+  rotate: -3deg;
+  cursor: pointer;
+  transition:
+    rotate 0.2s,
+    transform 0.15s;
+}
+.stamp span {
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.stamp small {
+  font-family: var(--font-caveat), cursive;
+  font-size: 17px;
+}
+.stamp:hover {
+  rotate: 0deg;
+}
+.stamp:active {
+  transform: scale(0.95) translateY(2px);
+}
+.envelope {
+  position: fixed;
+  z-index: 70;
+  width: 120px;
+  height: 76px;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+}
+.envelope svg {
+  width: 100%;
+  height: 100%;
+  fill: #fffdf7;
+  stroke: var(--graphite);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  overflow: visible;
+  filter: drop-shadow(0 6px 8px rgba(41, 40, 36, 0.35));
+}
+
+/* ================= floor 04: walking out of the lift into the room ================= */
+.room4 {
+  --ox: 455;
+  --oy: 252;
+  --ow: 290;
+  --oh: 348;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  container-type: size;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--paper) 94%, #c8b48f);
+  /* it starts as exactly the lift's doorway and opens out to fill the view */
+  clip-path: inset(
+    calc((var(--oy) - var(--vy)) / var(--vh) * 100%) calc(100% - (var(--ox) + var(--ow) - var(--vx)) / var(--vw) * 100%)
+      calc(100% - (var(--oy) + var(--oh) - var(--vy)) / var(--vh) * 100%) calc((var(--ox) - var(--vx)) / var(--vw) * 100%)
+  );
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    clip-path 0.9s cubic-bezier(0.65, 0, 0.25, 1),
+    opacity 0.3s ease 0.6s,
+    visibility 0s linear 0.9s;
+}
+.room4[data-in] {
+  clip-path: inset(0);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    clip-path 0.9s cubic-bezier(0.65, 0, 0.25, 1),
+    opacity 0.25s ease,
+    visibility 0s;
+}
+.room4Inner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin-inline: auto;
+  width: min(100cqw, 133.33cqh);
+  aspect-ratio: 800 / 600;
+  transform: scale(0.42);
+  transform-origin: 50% 60%;
+  transition: transform 0.95s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.room4[data-in] .room4Inner {
+  transform: none;
+}
+.room4Art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.r4line {
+  animation-delay: 0.35s;
+}
+.r4glow {
+  mix-blend-mode: multiply;
+  transition-delay: 0.6s;
+}
+/* inside the room the camera holds still: the room itself grows out of the doorway */
+@media (min-width: 900px) {
+  [data-camera][data-inside] .cam {
+    transform: none;
+  }
+}
+.room4Copy {
+  position: absolute;
+  top: calc(var(--u) * 54);
+  left: calc(var(--u) * 46);
+  max-width: min(36%, calc(var(--u) * 360));
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.4s,
+    transform 0.4s;
+}
+.room4[data-in] .room4Copy {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.75s;
+}
+.room4Line {
+  margin: 0.15em 0 0.35em;
+  font-family: var(--font-caveat), cursive;
+  font-size: max(30px, calc(var(--u) * 46));
+  font-weight: 600;
+  line-height: 0.98;
+  color: var(--graphite);
+  outline: none;
+}
+.room4Sub {
+  margin: 0;
+  font-size: max(13px, calc(var(--u) * 15));
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--graphite) 82%, var(--paper));
+}
+.room4Sub a {
+  color: var(--terracotta-ink);
+  overflow-wrap: anywhere;
+}
+.backLift {
+  position: absolute;
+  top: calc(var(--u) * 14);
+  left: calc(var(--u) * 14);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.4px solid var(--graphite);
+  border-radius: 999px;
+  background: var(--paper);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--graphite);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    background 0.2s,
+    color 0.2s;
+}
+.room4[data-in] .backLift {
+  opacity: 1;
+  transition-delay: 0.8s, 0s, 0s;
+}
+.backLift:hover {
+  background: var(--graphite);
+  color: var(--paper);
+}
+.backLift:focus-visible,
+.bigPaper:focus-visible,
+.dirRow:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+}
+/* the blank sheet lying on the desk */
+.bigPaper {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.bigSheet {
+  width: 100%;
+  height: 46%;
+  background: #fffdf7;
+  box-shadow:
+    0 0 0 1.3px rgba(41, 40, 36, 0.6),
+    0 6px 12px -6px rgba(41, 40, 36, 0.55);
+  transform: perspective(500px) rotateX(58deg) rotate(-3deg);
+  transform-origin: 50% 100%;
+  transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.room4[data-in] .bigSheet {
+  animation: beckon2 2.6s ease-in-out 1.8s infinite;
+}
+@keyframes beckon2 {
+  0%,
+  78%,
+  100% {
+    transform: perspective(500px) rotateX(58deg) rotate(-3deg);
+  }
+  88% {
+    transform: perspective(500px) rotateX(42deg) rotate(-1deg) translateY(-5px);
+  }
+}
+.bigPaper:hover .bigSheet {
+  animation: none;
+  transform: perspective(500px) rotateX(18deg) rotate(-1deg) translateY(-14px);
+}
+.bigLabel {
+  position: absolute;
+  bottom: 110%;
+  font-family: var(--font-caveat), cursive;
+  font-size: max(18px, calc(var(--u) * 26));
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--terracotta-ink);
+}
+.bigLabel::after {
+  content: " ↓";
+}
+
+/* ================= the floor directory on the lobby wall ================= */
+.directory {
+  display: grid;
+  align-content: start;
+  padding: calc(var(--u) * 12) calc(var(--u) * 14);
+  background: linear-gradient(180deg, #3a352d, #2c2823);
+  box-shadow:
+    0 0 0 calc(var(--u) * 5) #b8915c,
+    0 0 0 calc(var(--u) * 6.5) var(--graphite),
+    0 10px 18px -10px rgba(41, 40, 36, 0.6);
+  color: #efe6d2;
+  animation: fade 0.8s ease both 1.5s;
+}
+.dirTitle {
+  margin: 0 0 calc(var(--u) * 6);
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: max(10px, calc(var(--u) * 12));
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #e8c99b;
+}
+.dirList {
+  display: grid;
+  gap: calc(var(--u) * 1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dirList > li,
+.dirRow {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 22) calc(var(--u) * 124) 1fr;
+  align-items: baseline;
+  gap: calc(var(--u) * 6);
+  font-size: max(10px, calc(var(--u) * 12.5));
+  line-height: 1.25;
+}
+.dirList > li:has(.dirRow) {
+  display: block;
+}
+.dirRow {
+  width: 100%;
+  padding: calc(var(--u) * 3) calc(var(--u) * 4);
+  margin: 0 calc(var(--u) * -4);
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  font: inherit;
+  font-size: max(10px, calc(var(--u) * 12.5));
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.dirList > li:first-child {
+  padding: calc(var(--u) * 3) 0;
+}
+.dirRow:hover {
+  background: rgba(232, 201, 155, 0.14);
+}
+.dirNo {
+  font-family: var(--font-grotesk), sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #e8c99b;
+}
+.dirName {
+  font-family: var(--font-grotesk), sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.dirWhat {
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.3em;
+  line-height: 1;
+  color: #d9cdb4;
+}
+[data-here] .dirWhat,
+[data-here] .dirName {
+  color: #f2b48f;
+}
+[data-here] .dirNo::before {
+  content: "▸";
+  position: absolute;
+  margin-left: calc(var(--u) * -11);
+  color: #f2b48f;
+}
+.hintPhone {
+  display: none;
+}
+.dirHint {
+  margin: calc(var(--u) * 6) 0 0;
+  font-family: var(--font-caveat), cursive;
+  font-size: max(13px, calc(var(--u) * 16));
+  text-align: right;
+  color: #e8c99b;
+}
+
+/* ================= phones and narrow tablets: recomposed for portrait ================= */
+@media (max-width: 899px) {
+  .lobby {
+    --vx: 400;
+    --vy: 78;
+    --vw: 400;
+    --vh: 580;
+    width: 100%;
+    margin-top: -8px;
+    overflow: visible;
+  }
+  .cam {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: auto;
+    transform: none !important;
+  }
+  .stage {
+    position: relative;
+    order: 2;
+    aspect-ratio: var(--vw) / var(--vh);
+    overflow: hidden;
+    margin: 0 -4px;
+  }
+  .message {
+    position: static;
+    order: 1;
+    width: auto;
+    height: auto;
+    margin-bottom: 18px;
+    font-size: clamp(28px, 8vw, 38px);
+  }
+  .panel {
+    order: 3;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .btn {
+    position: static;
+    width: auto;
+    height: auto;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1.4px solid var(--graphite);
+    border-radius: 14px;
+    background: linear-gradient(160deg, #efe3c8, #e2cfa8);
+    text-align: left;
+    color: var(--graphite);
+    transition: transform 0.1s;
+  }
+  .btn[data-down] {
+    transform: translateY(2px);
+    box-shadow: inset 0 3px 6px rgba(41, 40, 36, 0.35);
+  }
+  .btn[aria-current] {
+    box-shadow: 0 0 0 3px var(--terracotta);
+  }
+  .btnFace {
+    display: block;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid var(--graphite);
+    background: radial-gradient(circle at 40% 35%, #fffaf0, #d8c39b);
+    box-shadow: inset 0 -2px 3px rgba(41, 40, 36, 0.25);
+  }
+  .btn[data-down] .btnFace,
+  .btn[aria-current] .btnFace {
+    background: radial-gradient(circle at 40% 35%, #f4d7b4, var(--terracotta));
+  }
+  .btnLabel {
+    display: block;
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.15;
+  }
+  .btnNo {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--pencil-ink);
+  }
+  .mobileSlot {
+    display: block;
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 84px;
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 4px;
+    background: var(--graphite);
+    box-shadow: 0 0 0 3px #d8c39b;
+  }
+  .desc {
+    position: static;
+    order: 4;
+    width: auto;
+    height: auto;
+    min-height: 1.2em;
+    margin: 10px 0 0;
+    justify-content: center;
+    font-size: 21px;
+  }
+  .directory {
+    position: relative;
+    order: 5;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+    margin: 28px 6px 0;
+    padding: 16px 16px 14px;
+    box-shadow:
+      0 0 0 5px #b8915c,
+      0 0 0 6.5px var(--graphite);
+  }
+  .dirTitle {
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  .dirList > li,
+  .dirRow {
+    grid-template-columns: 26px 118px 1fr;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .dirRow {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .dirHint {
+    font-size: 17px;
+  }
+  .hintWide {
+    display: none;
+  }
+  .hintPhone {
+    display: inline;
+  }
+  .room4Copy {
+    top: 62px;
+    left: 18px;
+    right: 18px;
+    max-width: none;
+  }
+  .room4Line {
+    font-size: 32px;
+  }
+  .room4Sub {
+    font-size: 13.5px;
+  }
+  .backLift {
+    top: 10px;
+    left: 10px;
+    min-height: 44px;
+  }
+  .wallThings {
+    order: 6;
+    display: grid;
+    gap: 18px;
+    margin-top: 28px;
+  }
+  .notice,
+  .cert,
+  .plate,
+  .engraved {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+  }
+  .notice,
+  .cert {
+    padding: 18px;
+    gap: 6px;
+  }
+  .plate {
+    padding: 14px;
+  }
+  .dest {
+    opacity: 1;
+    transform: none;
+  }
+  .engraved {
+    padding: 12px 14px;
+    border: 1.4px solid var(--graphite);
+    border-radius: 10px;
+    background: linear-gradient(160deg, #efe3c8, #e2cfa8);
+    color: var(--graphite);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .tip {
+    display: none;
+  }
+  .ghMobile {
+    display: block;
+  }
+  .ghMark {
+    font-family: var(--font-grotesk), sans-serif;
+    letter-spacing: 0.1em;
+    margin-right: 6px;
+  }
+  .carBody {
+    padding: 14px 16px;
+  }
+  .row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .shade,
+  .message,
+  .notice,
+  .cert,
+  .plate,
+  .backdrop,
+  .sheet,
+  .crease,
+  .paperSheet,
+  [data-open] .carBody > *,
+  [data-riding] .cam,
+  [data-riding] .sconce,
+  [data-riding] .passing {
+    animation: none;
+  }
+  .message {
+    clip-path: none;
+  }
+  .door,
+  .cam,
+  .room4,
+  .room4Inner,
+  .room4Copy,
+  .backLift {
+    transition: none !important;
+  }
+  .directory,
+  .room4[data-in] .bigSheet {
+    animation: none;
+  }
+}
+
+/* arriving from the Work room's incubator: the paper is pointed out */
+.invite {
+  margin: 4px 0 0;
+  font-family: var(--font-caveat), cursive;
+  font-size: max(18px, calc(var(--u) * 24));
+  line-height: 1.15;
+  color: var(--terracotta-ink);
+}
+.bigPaper[data-invite] .bigLabel {
+  font-weight: 700;
+}
+.bigPaper[data-invite] .bigSheet {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--terracotta) 55%, transparent), 0 0 26px 6px rgba(232, 180, 120, 0.45);
+}

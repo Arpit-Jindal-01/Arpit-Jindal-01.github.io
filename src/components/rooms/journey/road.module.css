@@ -1,0 +1,467 @@
+.road {
+  position: relative;
+  padding-bottom: 40px;
+}
+
+/* ---- the road, drawn behind everything ---- */
+.svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 0;
+}
+.guide {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 1.3px;
+  stroke-dasharray: 2 8;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+.inkRoad {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 2.8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ink2 {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 1px;
+  stroke-linecap: round;
+  opacity: 0.45;
+  transform: translate(3px, 2px);
+}
+.pencil {
+  transition: opacity 0.3s ease;
+}
+.pencilShape {
+  transform: scale(0.9);
+}
+.pencilShape * {
+  stroke: var(--graphite);
+  stroke-width: 1.2px;
+  stroke-linejoin: round;
+}
+.wood {
+  fill: #f1dfc4;
+}
+.lead {
+  fill: var(--graphite);
+}
+.body {
+  fill: var(--terracotta);
+}
+.facet {
+  fill: none;
+  opacity: 0.5;
+}
+.ferrule {
+  fill: var(--pencil);
+}
+.eraser {
+  fill: #e3b3a0;
+}
+
+/* ---- start and end ---- */
+.start,
+.end {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.startDot,
+.endDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--graphite);
+}
+.endDot {
+  background: var(--paper);
+  border: 2px dashed var(--graphite);
+  width: 22px;
+  height: 22px;
+}
+.stamp {
+  margin: 14px 0 0;
+  padding: 8px 18px 10px;
+  border: 2px solid var(--terracotta);
+  border-radius: 6px;
+  background: var(--paper);
+  transform: rotate(-4deg);
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--terracotta-ink);
+}
+.stamp span {
+  display: block;
+  font-family: var(--font-caveat), cursive;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1;
+}
+.sign {
+  margin-top: 16px;
+  padding: 22px 30px 26px;
+  border: 1.5px solid var(--graphite);
+  border-radius: 4px;
+  background: var(--paper);
+  transform: rotate(1.5deg);
+}
+.signTitle {
+  margin: 0 0 6px;
+  font-family: var(--font-caveat), cursive;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1;
+}
+.signText {
+  margin: 0 0 16px;
+  font-size: 16px;
+  color: color-mix(in srgb, var(--graphite) 80%, var(--paper));
+}
+
+/* ---- stations ---- */
+.list {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.station {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px minmax(0, 1fr);
+  grid-template-areas: "scene mid card";
+  align-items: center;
+  padding: clamp(48px, 7vh, 80px) 0;
+}
+.station[data-side="right"] {
+  grid-template-areas: "card mid scene";
+}
+.sceneCol {
+  grid-area: scene;
+  display: flex;
+  justify-content: center;
+}
+.station[data-side="left"] .sceneCol {
+  justify-content: flex-end;
+}
+.station[data-side="right"] .sceneCol {
+  justify-content: flex-start;
+}
+.mid {
+  grid-area: mid;
+  display: flex;
+}
+/* the road swings: markers sit left of centre, then right */
+.station[data-side="left"] .mid {
+  justify-content: flex-start;
+  padding-left: 34px;
+}
+.station[data-side="right"] .mid {
+  justify-content: flex-end;
+  padding-right: 34px;
+}
+.marker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--graphite);
+  border-radius: 50%;
+  background: var(--paper);
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease,
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1.4);
+}
+.markerNo {
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.scene {
+  width: min(100%, 300px);
+  overflow: visible;
+}
+.ink {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 1.7px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.4, 0.1, 0.2, 1);
+}
+.wash {
+  fill: var(--terracotta);
+  opacity: 0.25;
+  transition: opacity 0.6s ease 0.9s;
+}
+.type {
+  font-family: var(--font-grotesk), sans-serif;
+  font-weight: 700;
+  fill: var(--graphite);
+  transition: opacity 0.5s ease 0.8s;
+}
+.hand {
+  font-family: var(--font-caveat), cursive;
+  font-weight: 600;
+  fill: var(--terracotta);
+  transition: opacity 0.5s ease 1s;
+}
+
+.card {
+  grid-area: card;
+  max-width: 470px;
+  padding: 6px 4px;
+  background: var(--paper);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.station[data-side="right"] .card {
+  justify-self: end;
+  text-align: right;
+}
+.station[data-side="right"] .details {
+  padding: 0 20px 0 0;
+  list-style-position: inside;
+}
+.date {
+  margin: 0;
+  font-family: var(--font-caveat), cursive;
+  font-size: clamp(30px, 3vw, 40px);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--terracotta-ink);
+}
+.kind {
+  margin: 6px 0 4px;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 11.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pencil-ink);
+}
+.title {
+  margin: 0 0 6px;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+.role {
+  margin: 0 0 10px;
+  font-family: var(--font-caveat), cursive;
+  font-size: 23px;
+  line-height: 1.15;
+}
+.summary {
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.details {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--graphite) 78%, var(--paper));
+}
+.details li::marker {
+  color: var(--terracotta-ink);
+}
+.more {
+  display: inline-flex;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--graphite);
+  border-radius: 999px;
+  color: var(--graphite);
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.more:hover {
+  background: var(--graphite);
+  color: var(--paper);
+}
+.more:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+}
+
+/* ---- chapter cards ---- */
+.chapter {
+  display: flex;
+  justify-content: center;
+  padding: clamp(40px, 6vh, 64px) 0 8px;
+}
+.chapterCard {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 22px 36px 24px;
+  background: var(--paper-2);
+  transform: rotate(-1.2deg);
+  text-align: center;
+}
+.chapter:nth-of-type(odd) .chapterCard {
+  transform: rotate(1deg);
+}
+.border {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.border path {
+  stroke: var(--graphite);
+  stroke-width: 1.4px;
+}
+.chNo {
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pencil-ink);
+}
+.chWhen {
+  font-family: var(--font-caveat), cursive;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--terracotta-ink);
+}
+.chTitle {
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: clamp(22px, 2.6vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* ---- scroll states (only once the script is running, so nothing hides without it) ---- */
+.road[data-armed] .station:not([data-reached]) .card {
+  opacity: 0.28;
+  transform: translateY(18px);
+}
+.road[data-armed] .station:not([data-reached]) .ink {
+  stroke-dashoffset: 1;
+}
+.road[data-armed] .station:not([data-reached]) .wash,
+.road[data-armed] .station:not([data-reached]) .type,
+.road[data-armed] .station:not([data-reached]) .hand {
+  opacity: 0;
+  transition-delay: 0s;
+}
+.station[data-reached] .marker {
+  background: var(--terracotta-ink);
+  border-color: var(--terracotta-ink);
+  color: var(--paper);
+  transform: scale(1.12);
+}
+
+/* ---- phones: the road runs down the left edge ---- */
+@media (max-width: 760px) {
+  .start,
+  .end {
+    align-items: flex-start;
+    text-align: left;
+    padding-left: 15px;
+  }
+  .stamp {
+    margin-left: -4px;
+  }
+  .sign {
+    margin-left: -6px;
+    margin-top: 12px;
+    padding: 18px 20px 20px;
+  }
+  .station,
+  .station[data-side="right"] {
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-areas:
+      "mid scene"
+      "mid card";
+    align-items: start;
+    column-gap: 14px;
+    padding: 34px 0;
+  }
+  .station .mid,
+  .station[data-side="left"] .mid,
+  .station[data-side="right"] .mid {
+    padding: 0;
+    justify-content: center;
+    align-self: start;
+    padding-top: 30px;
+  }
+  .marker {
+    width: 36px;
+    height: 36px;
+  }
+  .sceneCol,
+  .station[data-side="left"] .sceneCol,
+  .station[data-side="right"] .sceneCol {
+    justify-content: flex-start;
+  }
+  .scene {
+    width: 170px;
+  }
+  .card,
+  .station[data-side="right"] .card {
+    justify-self: start;
+    text-align: left;
+    margin-top: 4px;
+  }
+  .station[data-side="right"] .details {
+    padding: 0 0 0 20px;
+    list-style-position: outside;
+  }
+  .chapter {
+    justify-content: flex-start;
+    padding-left: 58px;
+  }
+  .chapterCard {
+    justify-items: start;
+    text-align: left;
+    padding: 16px 20px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink,
+  .wash,
+  .type,
+  .hand,
+  .card,
+  .marker {
+    transition: none;
+  }
+}

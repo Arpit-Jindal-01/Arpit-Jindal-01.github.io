@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>The Room That Remembers — storyboard</title>
+<style>
+  body{margin:0;background:#ECE6DA;font-family:ui-sans-serif,system-ui;color:#292824}
+  .sheet{width:1600px;padding:28px 40px;box-sizing:border-box}
+  h1{font:600 26px/1.2 ui-sans-serif;margin:0 0 4px;letter-spacing:.04em}
+  h2{font:600 15px ui-sans-serif;letter-spacing:.1em;margin:0 0 6px}
+  p.s{margin:0 0 18px;font:italic 15px Georgia;color:#7a5a44}
+  svg{display:block;background:#F3EEE4;border:1.5px solid #292824}
+  .grid{display:grid;grid-template-columns:repeat(3,500px);gap:20px 24px}
+  .cap{font:12.5px/1.4 ui-sans-serif;margin:6px 0 0}
+  .cap b{letter-spacing:.06em}
+  .g{fill:none;stroke:#292824;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+  .l{fill:none;stroke:#292824;stroke-width:.9;opacity:.5;stroke-linecap:round}
+  .ghost{fill:none;stroke:#292824;stroke-width:.9;opacity:.22;stroke-dasharray:3 4}
+  .t{fill:#B7785B;fill-opacity:.3;stroke:none}
+  .w{fill:#A88768;fill-opacity:.32;stroke:none}
+  .sun{fill:#E8C99B;stroke:none}
+  .hand{font:italic 13px "Bradley Hand","Noteworthy",Georgia;fill:#8e5238}
+  .note{font:11px ui-sans-serif;fill:#605c54}
+  .big{font:600 13px "Bradley Hand","Noteworthy",Georgia;fill:#292824}
+  .row{display:flex;gap:24px;margin-top:24px;align-items:flex-start}
+</style></head><body><div class="sheet">
+<h1>THE ROOM THAT REMEMBERS — storyboard (Phase 2, rough)</h1>
+<p class="s">Pencil shorthand, not the artwork. One room, five states. Terracotta = an object that takes the colour wash when explored; sun = the light; dashed = objects about to draw in / already gone.</p>
+<div class="grid" id="grid"></div>
+<div class="row" id="row2"></div>
+</div>
+<script>
+// -------- tiny wobbly-pencil kit
+let s=7;const rnd=()=>((s=(s*16807)%2147483647)/2147483647);
+const j=(a)=>a+(rnd()-.5)*1.6;
+const L=(x1,y1,x2,y2)=>{const mx=(x1+x2)/2+(rnd()-.5)*2,my=(y1+y2)/2+(rnd()-.5)*2;return `M${j(x1)} ${j(y1)}Q${mx} ${my} ${j(x2)} ${j(y2)}`};
+const P=(pts,c=true)=>pts.map((p,i)=>i?L(...pts[i-1],...p):'').join('')+(c?L(...pts[pts.length-1],...pts[0]):'');
+const R=(x,y,w,h)=>P([[x,y],[x+w,y],[x+w,y+h],[x,y+h]]);
+const E=(cx,cy,rx,ry)=>`M${cx-rx} ${cy}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0`;
+const H=(x,y,w,h,gap=5)=>{let d='';for(let i=-h;i<w;i+=gap)d+=L(x+Math.max(i,0),y+Math.max(0,-i),x+Math.min(i+h,w),y+Math.min(h,w-i));return d};
+const path=(d,c='g')=>`<path class="${c}" d="${d}"/>`;
+const poly=(pts,c)=>`<polygon class="${c}" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+const tx=(x,y,t,c='hand',rot=0)=>`<text class="${c}" x="${x}" y="${y}" transform="rotate(${rot} ${x} ${y})">${t}</text>`;
+
+// -------- the one room (500 x 340)
+function shell(ch){
+  let o='';
+  // back wall / floor / side walls in perspective
+  o+=path(L(0,250,500,250)+L(60,20,60,250)+L(440,20,440,250)+L(0,0,60,20)+L(500,0,440,20)+L(0,300,60,250)+L(500,300,440,250),'l');
+  // window on the left wall
+  o+=path(P([[14,70],[48,80],[48,170],[14,180]])+L(31,75,31,175)+L(14,125,48,125));
+  // doorway on the right wall (closed until ch5)
+  if(ch<5) o+=path(P([[452,110],[484,96],[484,260],[452,250]])+E(477,180,1.5,1.5),'l');
+  // desk + chair
+  o+=path(P([[150,200],[350,200],[356,208],[144,208]])+L(156,208,156,268)+L(344,208,344,268));
+  o+=path(P([[230,214],[262,214],[262,250],[230,250]])+L(234,250,232,284)+L(258,250,260,284)+L(230,214,232,180)+L(262,214,264,180)+L(232,180,264,180),'l');
+  // small bookshelf (right)
+  o+=path(R(372,170,52,80)+L(372,196,424,196)+L(372,222,424,222));
+  return o;
+}
+function sunbeam(pts,op){return `<polygon class="sun" fill-opacity="${op}" points="${pts.map(p=>p.join(',')).join(' ')}"/>`}
+function roll(active){
+  // the paper roll mechanism across the skirting
+  let o=path(L(40,316,446,316)+L(40,334,446,334),'g')+path(E(36,325,6,10)+E(450,325,6,10))+path(L(456,325,474,325)+L(474,325,474,312)+E(474,309,3,3));
+  ['01','02','03','04','05'].forEach((n,i)=>{const x=80+i*80;o+=path(L(x,316,x,322),'l')+tx(x-8,331,n,i+1===active?'big':'note')});
+  o+=`<rect x="${80+(active-1)*80-20}" y="312" width="40" height="26" fill="none" stroke="#B7785B" stroke-width="1.6" rx="3"/>`;
+  return o;
+}
+const panels=[
+ {t:'00 · ENTRY — the empty room', ch:0, cap:'Nearly empty: desk, chair, window, blank wall, a few loose papers, a small bookshelf. Warm light. The handwritten line writes itself; after a pause the room starts drawing itself into Chapter 01. Reduced motion: drawn at once.', draw:()=>
+  sunbeam([[48,80],[48,170],[230,250],[150,250]],.35)+shell(0)+
+  path(R(190,214,18,12)+R(300,232,16,10)+R(330,262,14,9),'l')+
+  tx(130,70,'A person is not built in a day.','big')+tx(110,92,'They’re built by everything that happens along the way.','hand')+
+  tx(200,140,'( the room begins to draw itself… )','note')+roll(1)},
+ {t:'01 · THE BEGINNING', ch:1, cap:'Warm low sun, minimal furniture. Notebook + books on the desk, early sketches pinned, handwritten note. “Every journey starts with curiosity.” Objects: note on the wall → short intro (verified); notebook → how it started [PLACEHOLDER for Arpit].', draw:()=>
+  sunbeam([[48,80],[48,170],[260,250],[150,250]],.42)+shell(1)+
+  path(R(180,186,40,14)+R(184,176,34,10),'g')+`<path class="t" d="${R(184,176,34,10)}"/>`+
+  path(R(110,70,40,46)+R(158,62,36,40)+H(160,64,32,36,6),'g')+
+  path(R(276,188,30,12),'g')+tx(108,58,'early sketches','hand',-3)+tx(272,180,'note','hand')+
+  tx(190,150,'Every journey starts with curiosity.','big')+roll(1)},
+ {t:'02 · THE CAMPUS', ch:2, cap:'Light goes cooler, straighter. A framed IIIT Naya Raipur building sketch on the wall, a pathway/stair drawn up the wall, academic notes, milestone markers (2025 start, Sep 2026 clubs). Notebook → B.Tech CSE, 2025–29, CGPA (editable), semester [PLACEHOLDER].', draw:()=>
+  sunbeam([[48,80],[48,170],[200,250],[130,250]],.25)+shell(2)+
+  path(R(150,56,110,72),'g')+path(L(162,120,162,92)+L(162,92,205,74)+L(205,74,248,92)+L(248,92,248,120)+R(196,100,18,20)+L(170,100,186,100)+L(224,100,240,100),'l')+`<path class="t" d="${R(150,56,110,72)}"/>`+
+  path(L(280,190,300,170)+L(300,170,320,170)+L(320,170,340,150)+L(340,150,360,150)+L(360,150,380,130),'g')+
+  path(R(184,184,44,16),'g')+tx(160,48,'IIIT Naya Raipur (sketch)','hand',-2)+tx(330,128,'milestones','hand')+
+  path(E(300,170,3,3)+E(340,150,3,3)+E(380,130,3,3))+
+  tx(130,236,'Somewhere along the way, curiosity became a direction.','big')+roll(2)},
+ {t:'03 · THE BUILDER', ch:3, cap:'Desk becomes a workspace: a laptop opens, code + architecture sketches unfold on the wall, small prototype models on the shelf. Laptop → what I like building; wall diagram → how I work; each prototype → its /work case study (honest status: live demo, prototype, testnet…).', draw:()=>
+  sunbeam([[48,80],[48,170],[190,250],[130,250]],.18)+shell(3)+
+  path(P([[200,200],[214,160],[286,160],[300,200]])+R(220,166,60,30),'g')+`<path class="t" d="${R(220,166,60,30)}"/>`+
+  path(L(226,174,262,174)+L(232,182,270,182)+L(226,190,250,190),'l')+
+  path(R(110,50,56,34)+R(200,40,56,34)+R(290,56,56,34)+L(166,66,200,58)+L(256,58,290,72),'g')+
+  path(R(378,176,12,16)+R(396,180,20,12)+R(380,204,16,14)+R(402,202,14,16),'g')+`<path class="w" d="${R(378,176,12,16)}"/>`+
+  tx(108,44,'code sketches','hand',-2)+tx(372,164,'prototypes','hand')+
+  tx(110,140,'I stopped just imagining things. I started building them.','big')+roll(3)},
+ {t:'04 · THE CHALLENGES', ch:4, cap:'Richest state. Certificate frames on the wall (Jigyasa, IndiaAI talk, Rise In, HackBIOS, Food Costa), a medal + small trophy on the shelf, hackathon notes, a team sketch, a corner of unfinished ideas. Each object → its verified description; lessons [PLACEHOLDER].', draw:()=>
+  sunbeam([[48,80],[48,170],[230,250],[140,250]],.3)+shell(4)+
+  [[100,44,46,34],[154,40,40,30],[202,46,50,36],[262,40,44,32],[316,46,36,46]].map(([x,y,w,h])=>path(R(x,y,w,h))+path(R(x+5,y+5,w-10,h-10),'l')).join('')+`<path class="t" d="${R(262,40,44,32)}"/>`+
+  path(E(388,186,7,7)+L(384,178,380,172)+L(392,178,396,172)+P([[400,212],[416,212],[412,220],[404,220]])+L(408,212,408,204)+E(408,200,6,4),'g')+
+  path(R(180,184,30,16)+R(300,186,26,14)+L(304,192,320,192),'g')+path(R(106,94,40,30)+E(118,106,4,4)+E(132,106,4,4)+E(125,116,4,4),'l')+
+  tx(100,138,'team Kavach','hand',-3)+tx(296,180,'unfinished ideas','hand',2)+tx(354,40,'certificates','hand')+
+  tx(110,236,'Not every attempt worked. Every attempt taught me something.','big')+roll(4)},
+ {t:'05 · WHAT’S NEXT', ch:5, cap:'The door on the right swings open; light pours in from it. Walls thin out, sketches run off the edges, an unfinished staircase climbs into blank paper. Open notebook → interests and ambitions [PLACEHOLDER]. Ends: THIS STORY IS STILL BEING WRITTEN. Doorway → Contact.', draw:()=>
+  sunbeam([[452,110],[484,96],[484,260],[452,250],[300,290],[360,250]],.55)+shell(5)+
+  path(P([[452,110],[484,96],[484,260],[452,250]]),'ghost')+path(P([[452,110],[438,118],[438,256],[452,250]]),'g')+
+  path(L(300,120,330,120)+L(330,120,330,104)+L(330,104,360,104)+L(360,104,360,88)+L(360,88,390,88),'g')+path(L(390,88,420,72)+L(420,72,450,60),'ghost')+
+  path(P([[196,186],[226,180],[256,186],[256,200],[226,194],[196,200]]),'g')+`<path class="t" d="${P([[226,180],[256,186],[256,200],[226,194]])}"/>`+
+  path(L(100,60,160,40)+L(160,40,200,60),'ghost')+tx(196,176,'(blank pages)','note')+
+  tx(110,150,'Still figuring things out. Still building.','big')+tx(110,236,'THIS STORY IS STILL BEING WRITTEN.','big')+roll(5)},
+];
+const grid=document.getElementById('grid');
+panels.forEach(p=>{const d=document.createElement('div');d.innerHTML=`<h2>${p.t}</h2><svg width="500" height="340" viewBox="0 0 500 340">${p.draw()}</svg><p class="cap">${p.cap}</p>`;grid.appendChild(d)});
+
+// -------- row 2: the mechanism close-up, desktop layout, phone layout
+const row=document.getElementById('row2');
+const mech=`<div><h2>THE LIVING TIMELINE — “the paper roll”</h2><svg width="620" height="300" viewBox="0 0 620 300">
+ ${path(E(40,150,24,60)+E(560,150,24,60))}${path(L(40,90,560,90)+L(40,210,560,210))}
+ ${path(L(584,150,612,150)+L(612,150,612,110)+E(612,104,7,7))}${tx(574,96,'crank','hand')}
+ ${['The beginning','The campus','The builder','The challenges','What’s next'].map((n,i)=>{const x=100+i*100;return path(L(x,90,x,110),'l')+tx(x-30,126,'0'+(i+1),i===2?'big':'hand')+tx(x-30,142,n,i===2?'big':'hand')}).join('')}
+ ${[[172,176,'IIIT-NR'],[214,196,'clubs'],[262,176,'TimeLock'],[300,196,'Sangam'],[322,176,'TrackZa'],[362,176,'SIGMOYD'],[372,198,'Jigyasa'],[410,176,'HackBIOS'],[418,198,'Food Costa']].map(([x,y,t])=>path(E(x+12,y-12,3,3))+`<text class="note" font-size="9" x="${x}" y="${y}">${t}</text>`).join('')}
+ <rect x="252" y="86" width="96" height="128" fill="none" stroke="#B7785B" stroke-width="2" rx="4"/>
+ ${tx(254,240,'the window: the chapter in view','hand')}
+ ${tx(40,270,'drag the paper  ·  turn the crank  ·  click a chapter or a milestone pin  ·  ← → keys','note')}
+ ${tx(40,288,'Snaps to 5 notches. Pins sit in their chapter (themes, not strict chronology); each jumps there and opens that object.','note')}
+</svg><p class="cap">A long roll of drawing paper runs along the skirting under the desk, wound between two spools, with a crank on the right. The chapter names and milestone pins are drawn on the paper itself. Dragging it, turning the crank, or tapping a notch turns the room to that chapter. A keyboard-accessible radio group (role="tablist") does the same thing.</p></div>`;
+const phone=`<div><h2>PHONE (390 × 844) — recomposed, not shrunk</h2><svg width="250" height="440" viewBox="0 0 250 440">
+ ${path(R(8,8,234,424))}
+ ${tx(20,34,'About','big')}${tx(20,50,'The room that remembers','hand')}
+ ${path(R(20,62,210,190),'l')}
+ ${sunbeam([[30,80],[30,140],[120,240],[70,240]],.35)}
+ ${path(P([[60,190],[190,190],[194,196],[56,196]])+L(64,196,64,240)+L(186,196,186,240))}
+ ${path(R(80,90,90,60))}${`<path class="t" d="${R(80,90,90,60)}"/>`}
+ ${tx(30,78,'portrait crop: wall above, desk below','note')}
+ ${path(R(20,262,210,64))}${tx(28,280,'chapter page (bottom sheet)','note')}${tx(28,298,'tap an object → its note','hand')}
+ ${path(R(14,372,222,48))}${[0,1,2,3,4].map(i=>path(R(20+i*43,378,38,36),'l')+tx(30+i*43,400,'0'+(i+1),i===1?'big':'note')).join('')}
+ ${tx(20,366,'sticky paper roll: 5 tap notches ≥ 44px, swipe to turn','note')}
+</svg><p class="cap" style="width:250px">Portrait viewBox (the same room, re-laid: wall stacked above desk). Objects get ≥ 44px tap halos. The roll docks to the bottom of the screen as 5 big notches and can be swiped.</p></div>`;
+const desk=`<div><h2>DESKTOP LAYOUT (1440 × 900)</h2><svg width="560" height="340" viewBox="0 0 560 340">
+ ${path(R(10,10,540,320))}${tx(24,36,'About · The room that remembers','big')}
+ ${path(R(24,50,350,210),'l')}${tx(150,156,'the room (1200 × 720 SVG)','note')}
+ ${path(R(390,50,146,250))}${tx(398,70,'chapter page','note')}${tx(398,88,'01 The beginning','hand')}${path(L(398,104,520,104)+L(398,116,520,116)+L(398,128,500,128),'l')}${tx(398,160,'object note opens here','note')}${tx(398,176,'(page-turn between chapters)','note')}
+ ${path(R(24,270,350,40))}${tx(150,294,'the paper roll','hand')}
+</svg><p class="cap" style="width:560px">Same two-column frame as today (room left, sketched page right) so the room shell, header and page-turn arrival don't change. The page shows the chapter's narrative line and the note of whatever object you've opened.</p></div>`;
+row.innerHTML=mech+desk+phone;
+</script></body></html>

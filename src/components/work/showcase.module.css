@@ -1,0 +1,294 @@
+.showcase {
+  display: grid;
+  gap: clamp(48px, 6vw, 80px);
+}
+/* desktop app and its phone view side by side */
+@media (min-width: 1000px) {
+  .showcase[data-both] {
+    grid-template-columns: minmax(0, 1fr) 250px;
+    align-items: start;
+    gap: 48px;
+  }
+  .showcase[data-both] .stage[data-phone][data-single] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- one device with its list of screens ---- */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+.stage[data-phone] {
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+}
+.stage[data-phone][data-single] {
+  grid-template-columns: minmax(240px, 300px);
+  justify-content: center;
+}
+.device {
+  min-width: 0;
+}
+.shot {
+  animation: show 0.35s ease both;
+}
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+
+.zoom {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  cursor: zoom-in;
+}
+.zoom svg {
+  width: 15px;
+  height: 15px;
+}
+.zoom:hover {
+  opacity: 1;
+  background: rgba(127, 127, 127, 0.18);
+}
+.zoom:focus-visible,
+.tab:focus-visible,
+.stepBtn:focus-visible,
+.viewerClose:focus-visible {
+  outline: 2px dashed var(--graphite);
+  outline-offset: 3px;
+}
+.stage [role="tabpanel"]:focus-visible,
+.stage [tabindex="0"]:focus-visible {
+  outline: 2px dashed var(--terracotta);
+  outline-offset: -4px;
+}
+.stage[data-phone] .zoom {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--graphite);
+  opacity: 1;
+  box-shadow: 0 0 0 1px rgba(41, 40, 36, 0.3);
+}
+
+.scrollHint {
+  position: sticky;
+  bottom: 12px;
+  display: block;
+  width: max-content;
+  margin: -40px 12px 12px auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(244, 240, 230, 0.92);
+  color: var(--graphite);
+  font-family: var(--font-caveat), cursive;
+  font-size: 17px;
+  pointer-events: none;
+}
+
+.caption {
+  margin: 14px 0 0;
+  font-family: var(--font-caveat), cursive;
+  font-size: 20px;
+  text-align: center;
+  color: color-mix(in srgb, var(--graphite) 80%, var(--paper));
+}
+
+/* ---- screen list ---- */
+.nav {
+  display: grid;
+  gap: 14px;
+}
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.stage[data-phone] .list {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+.tab {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid rgba(41, 40, 36, 0.22);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--graphite);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.tab:hover {
+  border-color: var(--graphite);
+}
+.tab[aria-selected="true"] {
+  border-color: var(--graphite);
+  background: var(--graphite);
+  color: var(--paper);
+}
+.tabNo {
+  font-family: var(--font-caveat), cursive;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--terracotta-ink);
+}
+.tab[aria-selected="true"] .tabNo {
+  color: #e9b89e;
+}
+.stage[data-phone] .tab {
+  border: 0;
+  border-left: 2px solid rgba(41, 40, 36, 0.15);
+  border-radius: 0;
+  padding: 10px 16px;
+  font-size: 15.5px;
+  line-height: 1.4;
+}
+.stage[data-phone] .tab[aria-selected="true"] {
+  background: rgba(183, 120, 91, 0.12);
+  border-left-color: var(--terracotta);
+  color: var(--graphite);
+}
+.stage[data-phone] .tab[aria-selected="true"] .tabNo {
+  color: var(--terracotta-ink);
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stage[data-phone] .step {
+  padding-left: 16px;
+}
+.stepBtn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--graphite);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--graphite);
+  font-size: 17px;
+  cursor: pointer;
+}
+.stepBtn:hover {
+  background: var(--graphite);
+  color: var(--paper);
+}
+.count {
+  min-width: 48px;
+  text-align: center;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--pencil-ink);
+}
+
+/* ---- full-size view ---- */
+.viewer {
+  width: min(1240px, 94vw);
+  max-height: 94vh;
+  padding: 18px 18px 14px;
+  border: 0;
+  background: var(--paper);
+  color: var(--graphite);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.5);
+}
+.viewer::backdrop {
+  background: rgba(41, 40, 36, 0.6);
+}
+.viewerFig {
+  margin: 0;
+}
+.viewerScroll {
+  max-height: calc(94vh - 130px);
+  overflow: auto;
+  text-align: center;
+}
+.viewerImg {
+  max-width: 100%;
+  height: auto;
+}
+.viewerCaption {
+  margin: 10px 0 0;
+  font-family: var(--font-caveat), cursive;
+  font-size: 20px;
+}
+.viewerClose {
+  display: block;
+  margin: 10px 0 0 auto;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--graphite);
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .stage[data-phone] {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .stage[data-phone] .device {
+    width: min(280px, 78vw);
+  }
+  .stage[data-phone] .nav {
+    width: 100%;
+  }
+  .tab {
+    font-size: 13.5px;
+  }
+  /* under the phone, the screen list becomes one swipeable row */
+  .stage[data-phone] .list {
+    flex-direction: row;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    gap: 8px;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .stage[data-phone] .tab {
+    flex: none;
+    max-width: 230px;
+    border: 1px solid rgba(41, 40, 36, 0.22);
+    border-radius: 14px;
+    scroll-snap-align: start;
+  }
+  .stage[data-phone] .tab[aria-selected="true"] {
+    border-color: var(--terracotta);
+  }
+  .stage[data-phone] .step {
+    justify-content: center;
+    padding-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shot {
+    animation: none;
+  }
+}

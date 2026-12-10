@@ -1,0 +1,803 @@
+/* THE ROOM THAT REMEMBERS */
+
+/* The room is the page: a tighter heading on About, so the whole room fits in the first screen. */
+:global(main):has(> .remembers) {
+  padding-top: clamp(96px, 13vh, 128px);
+}
+:global(main):has(> .remembers) > :global(h1) {
+  font-size: clamp(40px, 5.4vw, 76px);
+}
+:global(main):has(> .remembers) > :global(h1 + p) {
+  margin: 4px 0 clamp(12px, 2.2vh, 24px);
+  font-size: clamp(22px, 2vw, 28px);
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  :global(main):has(> .remembers) {
+    padding-top: 84px;
+  }
+  :global(main):has(> .remembers) > :global(h1) {
+    font-size: 36px;
+  }
+  :global(main):has(> .remembers) > :global(h1 + p) {
+    font-size: 20px;
+  }
+}
+
+.remembers {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+  gap: clamp(24px, 3.5vw, 56px);
+  align-items: start;
+}
+.stageWrap {
+  min-width: 0;
+}
+.stage {
+  position: relative;
+  width: min(100%, var(--fit, 100%));
+  aspect-ratio: 1200 / 720;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.stage[data-ready] {
+  opacity: 1;
+}
+.stage[data-phase="opening"] {
+  cursor: pointer;
+}
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ---- pencil ---- */
+.ln {
+  fill: none;
+  stroke: color-mix(in srgb, var(--graphite) 86%, var(--paper));
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 0;
+}
+[data-part="shell"] .ln {
+  stroke: color-mix(in srgb, var(--graphite) 66%, var(--paper));
+  stroke-width: 1.3px;
+}
+.shade {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 0.8px;
+  opacity: 0.55;
+}
+.ghost {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 1.1px;
+  stroke-linecap: round;
+  stroke-dasharray: 4 6;
+  opacity: 0.75;
+}
+.paperFill {
+  fill: var(--paper);
+  stroke: none;
+}
+
+/* ---- colour: the corridor's watercolour wash, off until the thing is remembered ---- */
+.wash {
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  mix-blend-mode: multiply;
+}
+.wash[data-on] {
+  opacity: 1;
+}
+
+/* ---- things you can look closer at: colour stays once looked at ---- */
+.thing {
+  cursor: pointer;
+  outline: none;
+}
+.hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: visible;
+}
+.thing:focus-visible .hit {
+  stroke: var(--terracotta);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+.thing:hover .wash,
+.thing:focus-visible .wash {
+  opacity: 0.45;
+}
+.thing[data-explored] .wash {
+  opacity: 1;
+}
+.stage:not([data-phase="room"]) .thing {
+  pointer-events: none;
+}
+.noteCard {
+  position: absolute;
+  z-index: 3;
+  width: min(280px, calc(100% - 16px));
+  padding: 14px 34px 14px 16px;
+  translate: 0 -100%;
+  background: color-mix(in srgb, var(--paper) 94%, #fff);
+  border: 1px solid rgba(41, 40, 36, 0.55);
+  border-radius: 3px;
+  box-shadow:
+    2px 3px 0 rgba(41, 40, 36, 0.12),
+    0 10px 24px rgba(41, 40, 36, 0.1);
+  rotate: -0.6deg;
+  animation: noteIn 0.28s ease-out;
+}
+.noteCard[data-below] {
+  translate: 0 0;
+}
+@keyframes noteIn {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+.noteTitle {
+  margin: 0 0 4px;
+  font-family: var(--font-caveat), cursive;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--terracotta-ink);
+}
+.noteText {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--graphite);
+}
+.noteLink {
+  display: inline-block;
+  margin-top: 8px;
+  font-family: var(--font-caveat), cursive;
+  font-size: 20px;
+  color: var(--terracotta-ink);
+}
+.noteLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-caveat), cursive;
+  font-size: 19px;
+}
+.noteLinks a {
+  display: inline-block;
+  min-height: 28px;
+  color: var(--terracotta-ink);
+}
+.noteClose {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--pencil-ink);
+  cursor: pointer;
+}
+.noteClose:focus-visible,
+.noteLink:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 2px;
+}
+.explored {
+  position: absolute;
+  left: 4px;
+  bottom: 2px;
+  margin: 0;
+  font-family: var(--font-caveat), cursive;
+  font-size: 16px;
+  color: var(--pencil-ink);
+  pointer-events: none;
+}
+
+/* ---- the way out: walking through the open door ---- */
+.stage[data-walking] {
+  overflow: clip;
+  pointer-events: none;
+}
+.doorLight {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--ox, 90%) var(--oy, 50%), #f6e7c8 0%, color-mix(in srgb, var(--paper) 92%, #e8c99b) 55%, var(--paper) 100%);
+}
+
+/* ---- light ---- */
+.beam,
+.glow {
+  mix-blend-mode: multiply;
+}
+.beam {
+  opacity: 0.6;
+}
+.glow {
+  opacity: 0.8;
+}
+.tint {
+  opacity: 0;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.dust circle {
+  fill: var(--paper);
+  stroke: color-mix(in srgb, var(--pencil) 70%, transparent);
+  stroke-width: 0.6px;
+  animation: float var(--t, 10s) ease-in-out var(--d, 0s) infinite alternate;
+}
+.stage[data-off] .dust circle {
+  animation-play-state: paused;
+}
+@keyframes float {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(14px, -22px);
+  }
+}
+
+/* ---- handwriting ---- */
+.hand,
+.handSoft,
+.label,
+.labelSoft,
+.final {
+  font-family: var(--font-caveat), cursive;
+  text-anchor: middle;
+}
+.hand,
+.label {
+  fill: var(--graphite);
+}
+.handSoft,
+.labelSoft {
+  fill: var(--terracotta-ink);
+}
+.final {
+  fill: var(--graphite);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.pinCard {
+  opacity: 0;
+}
+.cardEdge {
+  fill: none;
+  stroke: color-mix(in srgb, var(--graphite) 70%, var(--paper));
+  stroke-width: 1.2px;
+}
+
+/* ---- skip, chapters ---- */
+.skip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: color-mix(in srgb, var(--paper) 85%, transparent);
+  border-radius: 8px;
+  font-family: var(--font-caveat), cursive;
+  font-size: 22px;
+  color: var(--terracotta-ink);
+  cursor: pointer;
+}
+.skip:focus-visible {
+  outline: 2px solid var(--graphite);
+  outline-offset: 3px;
+}
+.controls {
+  padding-top: 8px;
+}
+
+/* ---- the paper roll (the Living Timeline) ---- */
+.roll {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: var(--fit, 100%);
+  height: 76px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.spool {
+  flex: none;
+  width: 30px;
+  height: 76px;
+}
+.spoolBody {
+  fill: color-mix(in srgb, var(--paper-2) 80%, var(--terracotta) 8%);
+}
+.spoolLine,
+.spoolStripes path,
+.crankArm path,
+.crankArm circle {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+.spoolStripes path {
+  stroke: var(--pencil);
+  stroke-width: 0.8;
+}
+.rollWindow {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 66px;
+  overflow: clip;
+  cursor: grab;
+  touch-action: pan-y;
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+.rollWindow:active {
+  cursor: grabbing;
+}
+.strip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--lead, 50%) - var(--seg, 200px) * 1.6);
+  width: calc(var(--seg, 200px) * 8.2);
+  padding-left: calc(var(--seg, 200px) * 1.6);
+  background: color-mix(in srgb, var(--paper-2) 70%, #fff 30%);
+  will-change: transform;
+}
+.stripEdges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.stripEdges path {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.segs {
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+.seg {
+  position: relative;
+  flex: none;
+  width: var(--seg, 200px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-left: 1px dashed rgba(41, 40, 36, 0.18);
+}
+.segBlank {
+  flex: none;
+  width: calc(var(--seg, 200px) * 1.6);
+  display: flex;
+  align-items: center;
+  padding-left: 18px;
+  border-left: 1px dashed rgba(41, 40, 36, 0.18);
+  font-family: var(--font-caveat), cursive;
+  font-size: 16px;
+  color: var(--pencil);
+  white-space: nowrap;
+}
+.segTab {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 34px;
+  padding: 2px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--graphite);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+/* chapters you're not on are softer graphite, still readable (no fading below contrast) */
+.seg:not([data-on]) .segTitle {
+  color: var(--pencil-ink);
+}
+.seg:not([data-on]) .segTab:hover .segTitle {
+  color: var(--terracotta-ink);
+}
+.segTab:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 1px;
+}
+.segNo {
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--pencil-ink);
+}
+.segTitle {
+  font-family: var(--font-caveat), cursive;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--terracotta-ink);
+  white-space: nowrap;
+}
+.pins {
+  display: flex;
+  gap: 4px;
+  min-height: 20px;
+}
+.pin {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-caveat), cursive;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--pencil-ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pinLabel {
+  display: none;
+}
+.seg[data-on] .pinLabel {
+  display: inline;
+}
+.seg:not([data-on]) .pin {
+  opacity: 0.6;
+}
+.pinDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--terracotta);
+  box-shadow: 0 1px 0 rgba(41, 40, 36, 0.35);
+}
+.rollNotch {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+  translate: -50% 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 9px solid var(--terracotta);
+  pointer-events: none;
+}
+.crankSide {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.crank {
+  width: 48px;
+  height: 48px;
+  margin-left: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.crank:focus-visible {
+  outline: 2px solid var(--terracotta);
+}
+.crank svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.crankArm circle:last-child {
+  fill: var(--paper);
+}
+.rollHint {
+  position: absolute;
+  right: 6px;
+  bottom: -16px;
+  font-family: var(--font-caveat), cursive;
+  font-size: 15px;
+  color: var(--pencil-ink);
+  pointer-events: none;
+}
+.roll[data-rolled] .rollHint {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- the chapter page ---- */
+.page {
+  position: sticky;
+  top: 110px;
+  padding: 28px 28px 30px;
+  background: var(--paper);
+  font-size: 16px;
+  line-height: 1.6;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+}
+.page[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+.turn {
+  /* the turning page has its own paper, so the pencil portrait can multiply onto it while it moves */
+  background: var(--paper);
+  transform-origin: left center;
+  animation: turn 0.6s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-14deg) translateX(-10px);
+  }
+}
+.page p {
+  margin: 0 0 14px;
+}
+.border {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.border path {
+  stroke: var(--graphite);
+  stroke-width: 1.3px;
+}
+.kicker {
+  margin: 0 0 8px;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pencil-ink);
+}
+.ph {
+  margin: 0 0 14px;
+  font-family: var(--font-caveat), cursive;
+  font-size: clamp(28px, 2.4vw, 34px);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--terracotta-ink);
+}
+.meta {
+  color: color-mix(in srgb, var(--graphite) 72%, var(--paper));
+  font-size: 15px;
+}
+.meta a,
+.ev {
+  color: var(--terracotta-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ev {
+  white-space: nowrap;
+}
+.facts {
+  margin: 0 0 14px;
+  display: grid;
+  gap: 8px;
+}
+.facts div {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 12px;
+  border-bottom: 1px dashed rgba(41, 40, 36, 0.2);
+  padding-bottom: 6px;
+}
+.facts dt {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pencil-ink);
+  padding-top: 3px;
+}
+.facts dd {
+  margin: 0;
+}
+.items {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+.items li::marker {
+  color: var(--terracotta-ink);
+}
+.closing {
+  font-family: var(--font-caveat), cursive;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.hello {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: -4px 0 10px;
+}
+.pagePortrait {
+  width: 110px;
+  height: 110px;
+  flex: none;
+  mix-blend-mode: multiply;
+}
+.photo {
+  mix-blend-mode: multiply;
+}
+.hi {
+  margin: 0 !important;
+  font-family: var(--font-caveat), cursive;
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--graphite);
+}
+.voice {
+  position: relative;
+  margin: 18px 0 14px !important;
+  padding: 18px 16px 12px;
+  border-left: 2px solid color-mix(in srgb, var(--terracotta) 60%, transparent);
+  background: color-mix(in srgb, var(--paper-2) 60%, transparent);
+  font-family: var(--font-caveat), cursive;
+  font-size: 21px;
+  line-height: 1.3;
+}
+.voiceTag {
+  position: absolute;
+  top: -10px;
+  left: 10px;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pencil-ink);
+  background: var(--paper);
+  padding: 0 6px;
+}
+.todo {
+  position: relative;
+  margin: 10px 0 14px;
+  border: 1.5px dashed var(--pencil);
+  border-radius: 6px;
+  padding: 22px 16px 14px;
+  font-size: 15px;
+  color: color-mix(in srgb, var(--graphite) 75%, var(--paper));
+}
+.todoTag,
+.todoInline {
+  font-family: var(--font-caveat), cursive;
+  font-size: 19px;
+  line-height: 1.1;
+  color: var(--terracotta-ink);
+}
+.todoTag {
+  position: absolute;
+  top: -11px;
+  left: 12px;
+  padding: 0 6px;
+  background: var(--paper);
+}
+.todoInline {
+  border-bottom: 1.5px dashed var(--pencil);
+}
+
+@media (max-width: 1000px) {
+  .remembers {
+    grid-template-columns: 1fr;
+  }
+  .page {
+    position: relative;
+    top: 0;
+  }
+}
+@media (max-width: 760px) {
+  .stage {
+    width: min(calc(100vw - 12px), var(--fit, 100vw));
+    aspect-ratio: 720 / 980;
+    left: 50%;
+    translate: -50% 0;
+  }
+  .segTab {
+    min-width: 44px;
+    min-height: 40px;
+    justify-content: center;
+    padding: 2px 4px;
+  }
+  .segTitle {
+    font-size: 19px;
+  }
+  .seg:not([data-on]) .segTitle,
+  .seg[data-on] .segNo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .seg:not([data-on]) .segNo {
+    font-size: 15px;
+    color: var(--graphite);
+  }
+  .seg[data-on] .pinLabel {
+    display: none;
+  }
+  .pins {
+    gap: 6px;
+  }
+  .page {
+    padding: 24px 20px 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dust {
+    display: none;
+  }
+  .stage,
+  .page,
+  .wash {
+    transition: none;
+  }
+  .turn,
+  .noteCard {
+    animation: none;
+  }
+}
+
+/* light, dust and writing never catch the pointer: the things underneath do */
+.tint,
+.beam,
+.dust,
+.glow,
+.hand,
+.handSoft,
+.final,
+.pinCard {
+  pointer-events: none;
+}

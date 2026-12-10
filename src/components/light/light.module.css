@@ -1,0 +1,94 @@
+.light {
+  position: absolute;
+  top: calc(clamp(12px, 2.2vw, 26px) + 54px);
+  left: clamp(14px, 2.6vw, 34px);
+  z-index: 12;
+  font-family: var(--font-caveat), cursive;
+  color: var(--pencil-ink);
+}
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 19px;
+  color: inherit;
+  cursor: pointer;
+}
+.toggle:focus-visible,
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+}
+.icon {
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 15px;
+}
+/* small or short screens: just the sun beside the logo, clear of the door signs */
+@media (max-width: 700px), (max-height: 520px) {
+  .light {
+    top: clamp(12px, 2vw, 26px);
+    left: calc(clamp(14px, 3vw, 40px) + 54px);
+  }
+  .toggle {
+    min-width: 34px;
+    min-height: 34px;
+    justify-content: center;
+  }
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .icon {
+    font-size: 19px;
+  }
+}
+.choices {
+  margin: 2px 0 0;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1.4px solid var(--graphite);
+  border-radius: 4px 7px 5px 8px;
+  background: var(--paper);
+  box-shadow: 2px 3px 0 color-mix(in srgb, var(--graphite) 12%, transparent);
+}
+.choices[hidden] {
+  display: none;
+}
+.legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  font-size: 19px;
+  color: var(--graphite);
+  cursor: pointer;
+}
+.choice input {
+  accent-color: var(--terracotta);
+  margin: 0;
+}
+/* at dusk the corridor darkens: the handwritten controls keep a paper halo so they stay readable */
+:global(html[data-time="evening"]) main [data-chrome],
+:global(html[data-time="night"]) main [data-chrome] {
+  text-shadow:
+    0 0 4px var(--paper),
+    0 0 8px var(--paper),
+    0 0 12px var(--paper);
+}

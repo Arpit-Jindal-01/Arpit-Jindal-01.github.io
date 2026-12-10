@@ -1,0 +1,4 @@
+Logos in this folder:
+- Devicon (MIT, see DEVICON-LICENSE.txt): every file except zod, drizzle and stellar.
+- Simple Icons (CC0): zod.svg, drizzle.svg, stellar.svg.
+The logos are trademarks of their owners and are shown only to say which tools Arpit uses.
