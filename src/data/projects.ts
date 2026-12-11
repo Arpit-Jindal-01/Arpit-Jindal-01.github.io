@@ -375,6 +375,11 @@ export const projects: Project[] = [
       "Explicitly not a diagnostic tool — it never labels a child.",
     ],
     shots: [
+      { src: "/projects/wordoo/app-start.webp", alt: "Wordoo's start screen: the Wordoo logo, 'A Reading Adventure Just for You!', a castle under a rainbow, a child and Milo the fox, and a Let's Start button.", w: 626, h: 1242, fit: "contain", bg: "#1A1510", caption: "The start screen." },
+      { src: "/projects/wordoo/app-story.webp", alt: "Story scene: Gumsum the storm cloud looms over the floating islands, saying in Hindi that it is fed up with the nightly stories.", w: 766, h: 1536, fit: "contain", bg: "#1A1510", caption: "The story begins, in Hindi." },
+      { src: "/projects/wordoo/app-skill-map.webp", alt: "Grown-up view of a child's skill map: phonological awareness, grapheme–phoneme, decoding, word recognition, spelling and reading comprehension, each marked strong, developing or needs support.", w: 800, h: 1511, fit: "contain", bg: "#1A1510", caption: "The skill map for grown-ups." },
+      { src: "/projects/wordoo/app-world-map.webp", alt: "World map of islands: Sound Forest, Symbol Valley, Word Ocean, Word Village and Treasure Island, each with its progress, and a Quests button.", w: 768, h: 1536, fit: "contain", bg: "#1A1510", caption: "The world map of islands." },
+      { src: "/projects/wordoo/app-honeycomb.webp", alt: "Treasure Island, level 1: the empty honeycomb spelling game, with letter tiles g, o, o, d and bees carrying letters.", w: 773, h: 1536, fit: "contain", bg: "#1A1510", caption: "A spelling mini-game." },
       { src: "/projects/wordoo/still.map.storm.webp", alt: "Illustrated floating island with a stone temple caged in storm clouds — a scene from Wordoo's world.", w: 466, h: 566, fit: "contain", bg: "#1A1510", caption: "Storm island." },
       { src: "/projects/wordoo/char.milo.cheer.webp", alt: "Milo the fox, Wordoo's guide character, cheering.", w: 281, h: 385, fit: "contain", bg: "#1A1510", caption: "Milo, the guide." },
       { src: "/projects/wordoo/char.gumsum.villain.webp", alt: "Gumsum, the storm-cloud villain of Wordoo.", w: 1343, h: 1313, fit: "contain", bg: "#1A1510", caption: "Gumsum, the storm-cloud villain." },
@@ -528,6 +533,10 @@ export const projects: Project[] = [
         h: 985,
         caption: "Marketplace with settled auctions.",
       },
+      { src: "/projects/nft/wallet.webp", alt: "Wallet card: connected, with a testnet address and a balance of 31337 tNIGHT.", w: 1600, h: 806, caption: "A connected testnet wallet." },
+      { src: "/projects/nft/actions.webp", alt: "Empty marketplace beside the Auction Status panel and the four actions: create auction, place bid, end auction, settle auction.", w: 1600, h: 804, caption: "Status and the four auction actions." },
+      { src: "/projects/nft/settle-confirm.webp", alt: "An ended auction with a 200 tNIGHT highest bid and a dialog asking to settle it.", w: 1600, h: 796, caption: "Settling an ended auction." },
+      { src: "/projects/nft/settled.webp", alt: "Confirmation that the auction was settled and 200 tNIGHT received.", w: 1600, h: 727, caption: "Settled: the funds are received." },
     ],
     challenges: [
       {
@@ -597,6 +606,10 @@ export const projects: Project[] = [
     ],
     shots: [
       { src: "/projects/timelock/app.webp", w: 1358, h: 1159, alt: "TimeLock Predictions app: Connect Freighter Wallet and Dev Mode buttons, summary cards, and a Create New Prediction form with a question, unlock date and time, initial prediction, cost and rules.", caption: "Creating a prediction: question, unlock time, your side, and the cost." },
+      { src: "/projects/timelock/dev-mode.webp", w: 1600, h: 870, alt: "TimeLock connected in dev mode on a fresh testnet deployment: zero predictions, zero active, 0 XLM treasury, and the create form.", caption: "Connected in dev mode, on a fresh deployment." },
+      { src: "/projects/timelock/predictions.webp", w: 1600, h: 873, alt: "Predictions tab with search, a status filter, a My Predictions toggle and sorting; no predictions yet.", caption: "Search, filter and sort predictions." },
+      { src: "/projects/timelock/analytics.webp", w: 1600, h: 867, alt: "Analytics tab: total volume, unique users, average pool size, activity rate, prediction statistics and the YES vs NO distribution, all at zero on a fresh deployment.", caption: "Platform analytics." },
+      { src: "/projects/timelock/history.webp", w: 1600, h: 863, alt: "My History tab with filters for predictions created, stakes placed and claims made; no transactions yet.", caption: "Your own transaction history." },
     ],
     challenges: [
       { title: "Time as a rule, not a promise", body: "The unlock time is enforced inside the contract, so even the admin can't resolve a prediction before it opens." },
