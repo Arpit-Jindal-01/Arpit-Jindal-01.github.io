@@ -86,7 +86,7 @@
   margin: 0;
   font-family: var(--font-grotesk), sans-serif;
   font-weight: 600;
-  font-size: clamp(44px, min(8.4vw, 12.5vh), 116px);
+  font-size: clamp(36px, min(6.2vw, 9.5vh), 88px);
   line-height: 0.98;
   letter-spacing: -0.035em;
   text-wrap: balance;

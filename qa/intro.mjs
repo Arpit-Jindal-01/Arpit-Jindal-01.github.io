@@ -29,9 +29,9 @@ async function fresh(opts = {}) {
   await shot(page, "02-drawn");
   check("signature shown once, at the bottom", (await page.locator("[aria-label='Signed, Arpit Jindal']").count()) === 1);
   check("no pen and no top name", (await page.locator("[data-hw-pen], [data-hw]").count()) === 0);
-  const dialog = page.getByRole("dialog", { name: /I build things for the web/ });
+  const dialog = page.getByRole("dialog", { name: /Full-stack developer who ships real products/ });
   check("intro dialog visible", await dialog.isVisible());
-  check("headline text", (await page.locator("#intro-title").innerText()).replace(/\s+/g, " ").trim() === "I build things for the web.");
+  check("headline text", (await page.locator("#intro-title").innerText()).replace(/\s+/g, " ").trim() === "Full-stack developer who ships real products:");
   await page.getByRole("button", { name: /enter my world/i }).click();
   await page.waitForTimeout(700);
   await shot(page, "03-enter-0.7s");

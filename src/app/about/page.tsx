@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Remembers } from "@/components/rooms/about/Remembers";
 import { RoomShell } from "@/components/rooms/RoomShell";
 import { rooms } from "@/data/rooms";
+import { POSITIONING } from "@/data/personal";
+import styles from "@/components/rooms/room.module.css";
 
 const room = rooms.find((r) => r.slug === "about")!;
 
@@ -12,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <RoomShell room={room}>
+    <RoomShell room={room} intro={<p className={styles.lede}>{POSITIONING}</p>}>
       <Remembers />
     </RoomShell>
   );

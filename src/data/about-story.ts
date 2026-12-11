@@ -81,7 +81,7 @@ export const chapters: Chapter[] = [
     id: "next",
     no: "05",
     title: "What’s next",
-    line: "Still figuring things out. Still building.",
+    line: "Building now: TrackZa, RMS in daily use at Food Costa, and web tools for the Money Matters Club. Learning what it takes to keep software running for real users.",
     page: "This part of the room isn’t finished yet.",
   },
 ];

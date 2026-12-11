@@ -34,7 +34,8 @@ const PROOF = [
   { href: "/achievements#foodcosta", text: "First client, in daily use since 13 Nov 2026" },
   { href: "/achievements#hackbios", text: "4th place, hackathon, Oct 2026" },
 ];
-const HEADLINE = ["I", "build", "things", "for", "the", "web."];
+// The positioning line (POSITIONING in personal.ts), split across the headline and the line under it.
+const HEADLINE = ["Full-stack", "developer", "who", "ships", "real", "products:"];
 /** Seconds the CSS opening takes before the tagline starts writing (matches intro.module.css). */
 const CSS_OPENING = 1.5;
 
@@ -289,8 +290,7 @@ export function Intro() {
           </span>
         </h2>
         <p className={styles.role} data-a="role" data-css>
-          <span className={styles.nowrap}>Software Engineer</span> <span aria-hidden="true">|</span>
-          <span className={styles.srOnly}>and</span> <span className={styles.nowrap}>Creative Developer</span>
+          SaaS, offline desktop systems and on-chain apps.
         </p>
         <p className={styles.tagline} data-a="tagline" data-anim-clip>
           Curiosity starts with an idea. Engineering brings it to life.

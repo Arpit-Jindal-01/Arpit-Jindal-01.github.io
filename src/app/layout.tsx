@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/ui/SiteHeader";
 import { PencilCursor } from "@/components/ui/PencilCursor";
 import { PerfGuard } from "@/components/ui/PerfGuard";
 import { liteBootScript } from "@/components/ui/perf-guard";
+import { POSITIONING } from "@/data/personal";
 import "./globals.css";
 
 const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk", weight: ["400", "500", "600", "700"] });
@@ -23,12 +24,12 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Arpit Jindal — The Illustrated Corridor",
-  description: "Software Engineer and Creative Developer. Walk the corridor and open a door.",
+  description: POSITIONING,
   openGraph: {
     type: "website",
     siteName: "Arpit Jindal",
     title: "Arpit Jindal — The Illustrated Corridor",
-    description: "Software Engineer and Creative Developer. Walk the corridor and open a door.",
+    description: POSITIONING,
   },
 };
 

@@ -4,6 +4,9 @@
 // (APJ, LinkedIn /in/arpit-jindal-dev/, SIGMOYD title, CGPA 8.7, VS Code yes, Operating Systems no).
 // Nothing here is invented. Where Arpit has not written something yet, `todo` marks it.
 
+/** The one line that says what Arpit does: the intro sheet, the About room and every page's description. */
+export const POSITIONING = "Full-stack developer who ships real products: SaaS, offline desktop systems and on-chain apps.";
+
 export const profile = {
   name: "Arpit Jindal",
   location: "Raipur, India",
