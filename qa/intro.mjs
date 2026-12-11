@@ -86,11 +86,15 @@ async function fresh(opts = {}) {
   const { ctx, page } = await fresh();
   await page.goto(url);
   await page.waitForTimeout(4500);
-  await page.keyboard.press("Tab");
-  const first = await page.evaluate(() => document.activeElement?.textContent?.trim());
-  await page.keyboard.press("Tab");
-  const second = await page.evaluate(() => document.activeElement?.textContent?.trim());
-  check("tab order: skip, then enter", /Skip/.test(first ?? "") && /ENTER MY WORLD/.test(second ?? ""), `${first} | ${second}`);
+  const order = [];
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press("Tab");
+    order.push(await page.evaluate(() => document.activeElement?.textContent?.trim().replace(/\s+/g, " ")));
+  }
+  // the two skips, the three proof badges, then the Enter button
+  check("tab order: skips, proof badges, then enter",
+    /Skip to quick view/.test(order[0]) && /Skip intro/.test(order[1]) && /Iris/.test(order[2]) && /First client/.test(order[3]) && /hackathon/.test(order[4]) && /ENTER MY WORLD/.test(order[5]),
+    order.join(" | "));
   const t0 = Date.now();
   await page.keyboard.press("Enter");
   await page.locator("[data-intro-sheet]").waitFor({ state: "detached", timeout: 8000 }).catch(() => {});
@@ -99,18 +103,14 @@ async function fresh(opts = {}) {
   await ctx.close();
 }
 
-// 5. reduced motion: everything visible immediately, enter is a quick fade
+// 5. reduced motion: the intro is skipped and the corridor is there at once
 {
   const { ctx, page } = await fresh({ reducedMotion: "reduce" });
   await page.goto(url);
   await page.waitForTimeout(150);
   await shot(page, "07-reduced-motion");
-  check("reduced motion: signature visible at once", await page.evaluate(() => getComputedStyle(document.querySelector("[data-a=signature]")).opacity === "1"));
-  const op = await page.evaluate(() => getComputedStyle(document.querySelector("[data-a=word]")).opacity);
-  check("reduced motion: headline visible at once", op === "1", `opacity ${op}`);
-  await page.getByRole("button", { name: /enter my world/i }).click();
-  await page.waitForTimeout(600);
-  check("reduced motion: enter within 0.6s", (await page.locator("[data-intro-sheet]").count()) === 0);
+  check("reduced motion: intro skipped", await page.evaluate(() => document.documentElement.dataset.intro === "seen" && !document.querySelector("[data-intro-sheet]")?.checkVisibility()));
+  check("reduced motion: doors there at once", (await page.locator("a[href='/work']").count()) > 0);
   await ctx.close();
 }
 

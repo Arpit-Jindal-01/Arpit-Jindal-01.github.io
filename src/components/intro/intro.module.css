@@ -125,7 +125,7 @@
 }
 
 .role {
-  margin: clamp(22px, 4vh, 40px) 0 0;
+  margin: clamp(16px, 3vh, 34px) 0 0;
   font-family: var(--font-grotesk), sans-serif;
   font-size: clamp(15px, 1.6vw, 20px);
   font-weight: 500;
@@ -143,7 +143,7 @@
   font-size: clamp(24px, 2.6vw, 34px);
   line-height: 1.2;
   color: var(--graphite);
-  max-width: 34ch;
+  max-width: 48ch;
 }
 
 /* proof on the first screen: one line and three pencil badges */
@@ -321,9 +321,46 @@
   stroke-width: 2.2;
   stroke-linecap: round;
 }
-@media (max-width: 640px) {
+/* a laptop-height screen: the proof badges take room, so the signature is a little smaller */
+@media (min-width: 641px) and (max-height: 860px) {
   .signature {
-    width: min(78vw, 320px);
+    width: clamp(200px, min(28vw, 40vh), 360px);
+  }
+}
+@media (max-width: 640px) {
+  .headline {
+    font-size: clamp(30px, 8.6vw, 44px);
+  }
+  .role {
+    font-size: 13px;
+  }
+  .tagline {
+    margin-bottom: 10px;
+    font-size: 21px;
+  }
+  .proof {
+    margin-bottom: 8px;
+    font-size: 13.5px;
+  }
+  .badges {
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+  .badge {
+    padding: 3px 9px 3px 8px;
+    font-size: 15.5px;
+  }
+  .signature {
+    width: min(56vw, 230px);
+  }
+  .skips {
+    top: 6px;
+    right: 20px;
+  }
+  .skip {
+    padding: 8px 6px;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
   }
 }
 /* A phone held sideways: the same sheet, closer spacing, so the button and the
@@ -336,7 +373,7 @@
     margin: 8px 0 10px;
   }
   .headline {
-    font-size: clamp(34px, 11vh, 60px);
+    font-size: clamp(30px, 9.5vh, 54px);
   }
   .role {
     margin-top: 12px;
@@ -348,13 +385,19 @@
     max-width: none;
   }
   .proof {
-    margin-bottom: 6px;
+    margin-bottom: 4px;
+    font-size: 13px;
   }
   .badges {
-    margin-bottom: 12px;
+    gap: 4px 8px;
+    margin-bottom: 8px;
+  }
+  .badge {
+    padding: 2px 8px 2px 7px;
+    font-size: 14.5px;
   }
   .signature {
-    width: min(30vw, 46vh);
+    width: min(26vw, 40vh);
     margin-bottom: 0;
   }
 }
