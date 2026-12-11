@@ -542,7 +542,10 @@
 }
 .copy {
   position: relative;
-  padding: 1px 8px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 1px 10px;
   border: 1px solid rgba(59, 46, 31, 0.7);
   border-radius: 999px;
   background: rgba(255, 245, 220, 0.4);
@@ -552,12 +555,6 @@
   text-transform: uppercase;
   color: #3b2e1f;
   cursor: pointer;
-}
-/* a finger-sized hit area around the small pill */
-.copy::after {
-  content: "";
-  position: absolute;
-  inset: -10px -4px;
 }
 .cert {
   display: grid;
