@@ -118,7 +118,7 @@ export const objectNotes: Record<string, ObjectNote> = {
   books: { title: "The basics", note: "Data structures and algorithms, object-oriented programming and DBMS: the CS fundamentals on my résumé." },
   // 02 the campus
   campus: { title: "IIIT Naya Raipur", note: "B.Tech, Computer Science & Engineering, 2025 – 2029. CGPA 8.7 / 10." },
-  milestones: { title: "The path so far", note: "2025: started B.Tech CSE. Sep 2026: Technical Head of the Money Matters Club and a member of the Web Development Club." },
+  milestones: { title: "The path so far", note: "2025: started B.Tech CSE. Mar 2026: design team for Technovate. Sep 2026: Technical Head of the Money Matters Club and a core member of the Web Development Club. Nov 2026: sponsorship team for Hack-a-Sol." },
   acadNotes: { title: "Class notes", note: "DSA, OOP and DBMS. DBMS got put to work in TrackZa's schema." },
   // 03 the builder
   codeWall: { title: "Web → API → database", note: "Sangam's shape: a React app, an Express and Socket.IO API, and Supabase underneath.", href: { label: "Sangam", to: "/work/sangam" } },

@@ -11,7 +11,7 @@ import styles from "./road.module.css";
 const CHAPTERS: Record<string, { no: string; when: string; title: string }> = {
   iiitnr: { no: "Chapter 1", when: "2025", title: "A new campus and a first internship" },
   jigyasa: { no: "Chapter 2", when: "Early 2026", title: "Quizzes, talks and new stacks" },
-  clubs: { no: "Chapter 3", when: "Late 2026", title: "Teams, a hackathon and a first client" },
+  clubs: { no: "Chapter 3", when: "Late 2026", title: "Teams, hackathons and a first client" },
 };
 
 /** Where the road does a loop-the-loop (wide screens only): the run-up to the hackathon. */

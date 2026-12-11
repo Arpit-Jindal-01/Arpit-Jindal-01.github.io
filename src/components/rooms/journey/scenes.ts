@@ -57,6 +57,22 @@ export function scene(id: string): Scene {
       line += curve([140, 30], [152, 44], [140, 58]) + curve([60, 30], [48, 44], [60, 58]);
       return { line, wash: circle(100, 44, 20), text: [{ x: 152, y: 124, s: "on air", size: 20, hand: true, rot: -8 }] };
     }
+    case "technovate": {
+      // a fest poster pinned up, with a pen that drew it
+      const poster: Pt[] = [[40, 14], [132, 10], [136, 134], [44, 138]];
+      let line = poly(r, poster, o) + ellipse(r, [86, 14], 4, 4);
+      line += scribble(r, 58, 92, 58) + scribble(r, 58, 106, 44) + scribble(r, 58, 120, 52);
+      line += poly(r, [[152, 120], [182, 40], [192, 44], [162, 124]], { wobble: 0.5, overshoot: 1 }) + s([152, 120], [150, 134]) + s([150, 134], [162, 124]);
+      return { line, wash: shape(poster), text: [{ x: 88, y: 52, s: "TECH", size: 18 }, { x: 88, y: 72, s: "FEST", size: 18 }, { x: 170, y: 22, s: "designed!", size: 16, hand: true, rot: -10 }] };
+    }
+    case "hackasol": {
+      // a sponsorship proposal in an envelope, and a handshake line
+      let line = rect(r, 22, 40, 96, 66) + poly(r, [[22, 40], [70, 76], [118, 40]], { wobble: 0.5, overshoot: 1 }, false);
+      const letter: Pt[] = [[98, 22], [176, 18], [180, 118], [102, 122]];
+      line += poly(r, letter, o) + scribble(r, 112, 44, 54) + scribble(r, 112, 60, 46) + scribble(r, 112, 76, 54) + scribble(r, 112, 92, 38);
+      line += curve([116, 108], [140, 98], [168, 106]);
+      return { line, wash: shape(letter), text: [{ x: 60, y: 134, s: "sponsors?", size: 18, hand: true, rot: -6 }, { x: 140, y: 140, s: "yes!", size: 18, hand: true, rot: 8 }] };
+    }
     case "midnight": {
       // a crescent moon, stars and a sealed bid
       let line = ellipse(r, [84, 66], 44, 44) + ellipse(r, [106, 52], 38, 38);
