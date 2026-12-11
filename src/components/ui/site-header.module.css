@@ -20,6 +20,7 @@
 .logo,
 .back,
 .pill,
+.quick,
 .menuBtn,
 .item {
   color: var(--graphite);
@@ -37,6 +38,7 @@
 }
 .back,
 .pill,
+.quick,
 .menuBtn {
   font-size: 13px;
   letter-spacing: 0.12em;
@@ -68,6 +70,18 @@
 .logo:hover {
   transform: translateY(-2px);
 }
+/* Quick view: a plain underlined link beside the Résumé pill */
+.quick {
+  padding: 0 6px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--pencil);
+  text-decoration-thickness: 1.5px;
+}
+.quick:hover,
+.quick[aria-current="page"] {
+  text-decoration-color: var(--terracotta);
+}
 .menuBtn {
   border: 0;
   background: transparent;
@@ -77,6 +91,7 @@
 .logo:focus-visible,
 .back:focus-visible,
 .pill:focus-visible,
+.quick:focus-visible,
 .menuBtn:focus-visible,
 .item:focus-visible {
   outline: 2px solid var(--terracotta);
@@ -134,6 +149,11 @@
 @media (max-width: 560px) {
   .pill {
     display: none;
+  }
+  .quick {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    padding: 0 2px;
   }
   .back {
     padding: 0 12px;

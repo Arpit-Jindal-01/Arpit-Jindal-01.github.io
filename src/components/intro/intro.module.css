@@ -253,10 +253,17 @@
   cursor: pointer;
   padding: 10px 12px;
 }
-.skip {
+.skips {
   position: absolute;
   top: clamp(12px, 2.2vw, 26px);
   right: clamp(12px, 3vw, 38px);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 4px;
+}
+.skip {
   font-family: var(--font-grotesk), sans-serif;
   font-size: 13px;
   letter-spacing: 0.14em;

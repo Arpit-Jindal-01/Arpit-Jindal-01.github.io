@@ -76,6 +76,9 @@ export function SiteHeader() {
         </div>
         <div className={styles.right}>
           <SoundToggle />
+          <Link href="/quick" className={styles.quick} aria-current={path === "/quick" ? "page" : undefined}>
+            Quick view
+          </Link>
           <a href={RESUME_HREF} className={styles.pill} target="_blank" rel="noopener">
             Résumé
           </a>
@@ -112,6 +115,12 @@ export function SiteHeader() {
               </li>
             );
           })}
+          <li>
+            <Link href="/quick" className={styles.item} aria-current={path === "/quick" ? "page" : undefined}>
+              <span className={styles.itemLabel}>Quick view</span>
+              <span className={styles.itemNote}>everything on one page</span>
+            </Link>
+          </li>
           <li>
             <a href={RESUME_HREF} className={styles.item} target="_blank" rel="noopener">
               <span className={styles.itemLabel}>Résumé</span>

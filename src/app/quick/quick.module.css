@@ -1,0 +1,138 @@
+/* /quick: a plain page in the site's paper, pencil and terracotta. No animation. */
+.page {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: clamp(100px, 14vh, 140px) clamp(20px, 6vw, 48px) 64px;
+  color: var(--graphite);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  line-height: 1.5;
+}
+.page a {
+  color: var(--terracotta-ink);
+  text-underline-offset: 3px;
+}
+.page a:hover {
+  color: var(--graphite);
+}
+.page :focus-visible {
+  outline: 2px dashed var(--terracotta-ink);
+  outline-offset: 3px;
+}
+
+.kicker {
+  margin: 0;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pencil-ink);
+}
+.name {
+  margin: 4px 0 6px;
+  font-family: var(--font-grotesk), sans-serif;
+  font-weight: 600;
+  font-size: clamp(36px, 6vw, 56px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.position {
+  margin: 0;
+  font-family: var(--font-caveat), cursive;
+  font-weight: 600;
+  font-size: clamp(22px, 2.6vw, 28px);
+  line-height: 1.2;
+}
+.meta {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--pencil-ink);
+}
+.contact {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.section {
+  margin-top: 44px;
+}
+.h2 {
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid var(--graphite);
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.projects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.project {
+  padding: 14px 0;
+  border-bottom: 1px dashed color-mix(in srgb, var(--pencil) 70%, transparent);
+}
+.pHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.pName {
+  margin: 0;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+}
+.pKicker {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pencil-ink);
+}
+.pLine {
+  margin: 2px 0 0;
+}
+.pStack {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--pencil-ink);
+}
+.pLinks {
+  margin: 6px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.muted {
+  color: var(--pencil-ink);
+  font-weight: 400;
+}
+
+.wins {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.winTitle {
+  font-weight: 600;
+}
+
+.back {
+  margin-top: 48px;
+  font-family: var(--font-caveat), cursive;
+  font-size: 22px;
+}

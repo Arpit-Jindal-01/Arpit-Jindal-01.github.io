@@ -249,9 +249,14 @@ export function Intro() {
 
   return (
     <div ref={root} className={styles.sheet} data-intro-sheet role="dialog" aria-modal="true" aria-labelledby="intro-title">
-      <button type="button" className={styles.skip} onClick={() => enter(true)}>
-        Skip intro
-      </button>
+      <div className={styles.skips}>
+        <Link href="/quick" className={styles.skip}>
+          Skip to quick view
+        </Link>
+        <button type="button" className={styles.skip} onClick={() => enter(true)}>
+          Skip intro
+        </button>
+      </div>
 
       {/* Phase A: a pencil border draws itself round the sheet */}
       <svg className={styles.border} aria-hidden="true">
