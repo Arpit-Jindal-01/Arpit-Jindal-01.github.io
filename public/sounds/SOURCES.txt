@@ -2,3 +2,8 @@ footsteps-hallway.mp3
   "Footsteps in a hallway" (freesound_community, id 47842), supplied by Arpit as
   freesound_community-footsteps-in-a-hallway-47842.mp3. Used unedited; the site cuts single
   steps out of it at play time (see src/components/sound/sound.ts, STEP_ONSETS).
+
+music-acoustic-guitar.mp3
+  "Acoustic Guitar" by 99instrumentals (Pixabay, id 648253, Pixabay Content License), supplied by
+  Arpit as 99instrumentals-acoustic-guitar-648253.mp3 on 11 Dec 2026. Levelled to -24 LUFS and
+  re-encoded at 128 kb/s with ffmpeg (loudnorm); otherwise unedited.

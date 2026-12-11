@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { loadSteps, music, prefetchSteps, setSound, soundOn, SOUND_EVENT } from "./sound";
+import { loadSteps, music, prefetchMusic, prefetchSteps, setSound, soundOn, SOUND_EVENT } from "./sound";
 import styles from "./sound.module.css";
 
 /** "sound" on the header: music and footsteps, off until asked for, remembered after. */
@@ -13,7 +13,10 @@ export function SoundToggle() {
     const sync = (e: Event) => setOn((e as CustomEvent<boolean>).detail);
     document.addEventListener(SOUND_EVENT, sync);
     // remembered "on": browsers only allow sound after a gesture, so the music starts with the first one
-    if (soundOn()) prefetchSteps();
+    if (soundOn()) {
+      prefetchSteps();
+      prefetchMusic();
+    }
     const first = () => {
       if (!soundOn()) return;
       loadSteps();

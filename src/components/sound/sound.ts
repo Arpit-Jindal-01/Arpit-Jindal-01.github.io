@@ -1,12 +1,11 @@
 /**
  * Every sound on the site is played from here, with the Web Audio API. All of them are made in
- * the browser except the footsteps, which are single steps cut from Arpit's own recording
- * (public/sounds/footsteps-hallway.mp3). Sound is off until the visitor turns it on (and
+ * the browser except the music (public/sounds/music-acoustic-guitar.mp3) and the footsteps, which
+ * are single steps cut from a recording (public/sounds/footsteps-hallway.mp3). Sound is off until the visitor turns it on (and
  * browsers only allow it after a click or key press anyway); the choice is remembered.
  *
- * - music(): an original, endless "vintage instrumental" piece: stride piano, brushed drums and
- *   a clarinet improvising over C6 → Am7 → Dm7 → G7 at 100 bpm. Fades in over 3 s, out over
- *   0.8 s, and pauses while the tab is hidden.
+ * - music(): "Acoustic Guitar" by 99instrumentals (Pixabay), looped with a crossfade. Fades in
+ *   over 3 s, out over 0.8 s, and pauses while the tab is hidden.
  * - step(): one real footstep from the recording (a synthesized one until it has loaded).
  * - latch(), creak(): a door's handle and hinges. paper(): a page or sheet. drawer(): wood on wood.
  * - tick(), ding(), whir(), clunk(): small mechanical sounds.
@@ -78,166 +77,68 @@ export function setSound(on: boolean) {
 }
 
 // ---------------------------------------------------------------- music
-// "Vintage instrumental": an original stride-piano piece at 100 bpm in C, I–vi–ii–V
-// (C6 → Am7 → Dm7 → G7, one bar each), with brushed drums and a clarinet that improvises a
-// gentle tune from the chord tones, resting every eighth bar. It is generated bar by bar, so it
-// loops forever without a seam.
-const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
-// chords as MIDI notes: bass root first, then the right hand's chord
-const CHORDS = [
-  [36, 55, 60, 64, 69], // C6
-  [33, 55, 60, 64, 67], // Am7
-  [38, 57, 60, 62, 65], // Dm7
-  [31, 55, 59, 62, 65], // G7
-];
-const SCALE = [0, 2, 4, 5, 7, 9, 11];
-const RHYTHMS = [
-  [1, 1, 2],
-  [0.5, 0.5, 1, 2],
-  [1.5, 0.5, 2],
-  [2, 1, 1],
-  [1, 1, 1, 1],
-];
-const BEAT = 0.6;
-const BAR = 4 * BEAT;
-const LEVEL = 1.35;
+// "Acoustic Guitar" by 99instrumentals (Pixabay, Pixabay Content License: free to use, no credit
+// required), chosen by Arpit. public/sounds/music-acoustic-guitar.mp3 is that file levelled to a
+// background level (-24 LUFS) and re-encoded at 128 kb/s. It loops by crossfading its own ending
+// into its opening, so there is no gap or click at the seam.
+const MUSIC_SRC = "/sounds/music-acoustic-guitar.mp3";
+/** the track's last note has died away by here (it ends on two seconds of silence) */
+const MUSIC_END = 166.5;
+const MUSIC_XF = 5;
+const MUSIC_LEVEL = 0.75;
 
-let bar = 0;
-let nextBar = 0;
-let mel = 72;
-let band: GainNode | null = null;
-let white: AudioBuffer | null = null;
-const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+let musicBytes: Promise<ArrayBuffer> | null = null;
+let musicBuf: AudioBuffer | null = null;
+let musicLoading: Promise<AudioBuffer | null> | null = null;
+let voices: { src: AudioBufferSourceNode; g: GainNode }[] = [];
 
-/** The band's own little chain: a soft top-end roll-off and a small room. */
-function bandBus(c: AudioContext) {
-  if (band) return band;
-  band = c.createGain();
-  band.gain.value = LEVEL;
-  const lp = c.createBiquadFilter();
-  lp.type = "lowpass";
-  lp.frequency.value = 5000;
-  band.connect(lp).connect(musicBus);
-  const sr = c.sampleRate;
-  const n = Math.floor(sr * 3.4);
-  const ir = c.createBuffer(2, n, sr);
-  for (let ch = 0; ch < 2; ch++) {
-    const d = ir.getChannelData(ch);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2.6;
-  }
-  const room = c.createConvolver();
-  room.buffer = ir;
-  const send = c.createGain();
-  send.gain.value = 0.125;
-  lp.connect(send).connect(room).connect(musicBus);
-  white = c.createBuffer(1, sr * 2, sr);
-  const w = white.getChannelData(0);
-  for (let i = 0; i < w.length; i++) w[i] = Math.random() * 2 - 1;
-  return band;
+/** Download the track (no audio context needed). Only done once sound is on, or was on last visit. */
+export function prefetchMusic() {
+  if (!musicBytes && typeof window !== "undefined")
+    musicBytes = fetch(MUSIC_SRC, { priority: "low" } as RequestInit)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+      .catch((e) => {
+        musicBytes = null;
+        throw e;
+      });
+  return musicBytes;
 }
 
-function piano(c: AudioContext, dst: AudioNode, t: number, midi: number, level: number, decay: number) {
-  for (const [mult, lvl, type] of [
-    [1, 1, "triangle"],
-    [2, 0.3, "sine"],
-    [3, 0.1, "sine"],
-  ] as const) {
-    const o = c.createOscillator();
-    o.type = type;
-    o.frequency.value = hz(midi) * mult;
-    const g = c.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(level * lvl, t + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + decay / mult);
-    o.connect(g).connect(dst);
-    o.start(t);
-    o.stop(t + decay / mult + 0.05);
-  }
+function loadMusic(c: AudioContext) {
+  if (musicBuf) return Promise.resolve(musicBuf);
+  if (!musicLoading)
+    musicLoading = prefetchMusic()!
+      .then((b) => c.decodeAudioData(b.slice(0)))
+      .then((buf) => (musicBuf = buf))
+      .catch(() => {
+        musicLoading = null; // try again next time
+        return null;
+      });
+  return musicLoading;
 }
 
-function clarinet(c: AudioContext, dst: AudioNode, t: number, midi: number, dur: number, level: number) {
-  const o = c.createOscillator();
-  o.type = "square";
-  o.frequency.value = hz(midi);
-  const lp = c.createBiquadFilter();
-  lp.type = "lowpass";
-  lp.frequency.value = 1400;
-  lp.Q.value = 0.6;
-  // vibrato that grows in, as a player's would
-  const vib = c.createOscillator();
-  vib.frequency.value = 5.2;
-  const vg = c.createGain();
-  vg.gain.setValueAtTime(0, t);
-  vg.gain.linearRampToValueAtTime(10, t + Math.min(0.4, dur));
-  vib.connect(vg).connect(o.detune);
+/** Start one pass of the track at time t, fading in over `fade` seconds, and queue the next pass. */
+function pass(c: AudioContext, buf: AudioBuffer, t: number, fade: number) {
+  const src = c.createBufferSource();
+  src.buffer = buf;
   const g = c.createGain();
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(level, t + 0.06);
-  g.gain.setValueAtTime(level * 0.85, t + Math.max(0.07, dur - 0.08));
-  g.gain.linearRampToValueAtTime(0, t + dur + 0.12);
-  o.connect(lp).connect(g).connect(dst);
-  for (const x of [o, vib]) {
-    x.start(t);
-    x.stop(t + dur + 0.25);
-  }
-}
-
-/** A brush on the snare: a short swish of filtered noise. */
-function brush(c: AudioContext, dst: AudioNode, t: number, type: BiquadFilterType, f: number, level: number, a: number, d: number) {
-  const n = c.createBufferSource();
-  n.buffer = white;
-  const fl = c.createBiquadFilter();
-  fl.type = type;
-  fl.frequency.value = f;
-  fl.Q.value = 0.6;
-  const g = c.createGain();
-  g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(level, t + a);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
-  n.connect(fl).connect(g).connect(dst);
-  n.start(t, Math.random() * 1.5, a + d + 0.05);
-}
-
-/** One bar: stride left hand, chord stabs on 2 and 4, brushes, and the clarinet's phrase. */
-function playBar(c: AudioContext, t: number, i: number) {
-  const dst = bandBus(c);
-  const ch = CHORDS[i % CHORDS.length];
-  piano(c, dst, t, ch[0], 0.09, 0.6);
-  piano(c, dst, t + 2 * BEAT, ch[0] + 7, 0.08, 0.6);
-  for (const k of [1, 3]) {
-    for (const n of ch.slice(1)) piano(c, dst, t + k * BEAT, n, 0.022, 0.5);
-    brush(c, dst, t + k * BEAT, "bandpass", 3200, 0.035, 0.05, 0.22);
-  }
-  for (let k = 0; k < 4; k++) brush(c, dst, t + k * BEAT, "highpass", 5000, 0.015, 0.002, 0.05);
-  // the tune: each note steps to one of the three nearest chord (or, now and then, scale) tones
-  const rest = i % 8 === 7;
-  const rhythm = rest ? [2, 2] : pick(RHYTHMS);
-  const pcs = ch.slice(1).map((n) => n % 12);
-  const pool: number[] = [];
-  for (let m = 65; m <= 81; m++) if (pcs.includes(m % 12) || (SCALE.includes(m % 12) && Math.random() < 0.25)) pool.push(m);
-  let x = 0;
-  rhythm.forEach((d, j) => {
-    if (!(rest && j === 1)) {
-      const near = pool
-        .filter((m) => m !== mel)
-        .sort((p, q) => Math.abs(p - mel) - Math.abs(q - mel))
-        .slice(0, 3);
-      mel = pick(near);
-      clarinet(c, dst, t + x * BEAT, mel, d * BEAT * 0.92, 0.045);
-    }
-    x += d;
-  });
-}
-
-function schedule() {
-  const c = ctx;
-  if (!c || !playing) return;
-  const ahead = c.currentTime + 0.8;
-  while (nextBar < ahead) {
-    playBar(c, nextBar, bar);
-    bar++;
-    nextBar += BAR;
-  }
+  g.gain.linearRampToValueAtTime(1, t + fade);
+  const end = Math.min(MUSIC_END, buf.duration);
+  const next = t + end - MUSIC_XF;
+  g.gain.setValueAtTime(1, next);
+  g.gain.linearRampToValueAtTime(0, t + end);
+  src.connect(g).connect(musicBus);
+  src.start(t, 0, end);
+  const v = { src, g };
+  voices.push(v);
+  src.onended = () => {
+    voices = voices.filter((x) => x !== v);
+  };
+  // queue the next pass a little before it is due
+  timer = window.setTimeout(() => {
+    if (playing && musicBuf) pass(c, musicBuf, next, MUSIC_XF);
+  }, Math.max(0, (next - c.currentTime - 1) * 1000));
 }
 
 export function music() {
@@ -245,21 +146,28 @@ export function music() {
   const c = audio();
   if (!c || playing) return;
   playing = true;
-  nextBar = c.currentTime + 0.1;
   musicBus.gain.cancelScheduledValues(c.currentTime);
-  musicBus.gain.setValueAtTime(musicBus.gain.value, c.currentTime);
-  musicBus.gain.linearRampToValueAtTime(0.75, c.currentTime + 3);
-  schedule();
-  timer = window.setInterval(schedule, 250);
+  musicBus.gain.setValueAtTime(MUSIC_LEVEL, c.currentTime);
+  loadMusic(c).then((buf) => {
+    if (!buf || !playing || voices.length) return;
+    pass(c, buf, c.currentTime + 0.05, 3);
+  });
 }
 
 export function stopMusic() {
   if (!ctx || !playing) return;
   playing = false;
-  clearInterval(timer);
-  musicBus.gain.cancelScheduledValues(ctx.currentTime);
-  musicBus.gain.setValueAtTime(musicBus.gain.value, ctx.currentTime);
-  musicBus.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.8);
+  clearTimeout(timer);
+  const t = ctx.currentTime;
+  musicBus.gain.cancelScheduledValues(t);
+  musicBus.gain.setValueAtTime(musicBus.gain.value, t);
+  musicBus.gain.linearRampToValueAtTime(0, t + 0.8);
+  for (const v of voices) {
+    try {
+      v.src.stop(t + 0.85);
+    } catch {}
+  }
+  voices = [];
 }
 
 export const musicPlaying = () => playing;
