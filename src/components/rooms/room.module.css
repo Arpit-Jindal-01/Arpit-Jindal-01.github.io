@@ -1,5 +1,7 @@
 .room {
   min-height: 100svh;
+  /* drawings that bleed past the edge (the lift's sconces on a 375px phone) never widen the page */
+  overflow-x: clip;
   padding: clamp(110px, 16vh, 160px) clamp(20px, 8vw, 120px) 80px;
   animation: enter 0.6s ease both;
 }

@@ -66,7 +66,7 @@ export const projects: Project[] = [
     status: "Live demo",
     size: "xl",
     cover: {
-      src: "/projects/trackza/landing.png",
+      src: "/projects/trackza/landing.webp",
       alt: "TrackZa landing page: 'One train. Many apps. One kitchen board.' next to a live board of arriving trains and their orders.",
       w: 1440,
       h: 900,
@@ -288,13 +288,13 @@ export const projects: Project[] = [
       "One-click data backup.",
     ],
     shots: [
-      { src: "/projects/rms/1_login.png", w: 1280, h: 800, alt: "Sign-in screen: a 'Sign in to station' card asking for manager or owner credentials, with the note 'Works offline • All data stays on this computer'.", caption: "Sign-in for Owner, Manager or Staff — offline, data stays on the laptop." },
-      { src: "/projects/rms/2_kharcha.png", w: 1280, h: 800, alt: "Daily Kharcha screen for 29 Nov 2026 with Items, Today and History tabs, item search, New and Excel buttons, and a list of items with per-unit prices and Add buttons.", caption: "Daily purchases (kharcha): pick items from the price list." },
-      { src: "/projects/rms/3_adding_items.png", w: 1280, h: 800, alt: "Adding items: cooking oil set to 1 litre, and a running total bar showing ₹614 for 4 items with Undo and Review buttons.", caption: "Set quantities; a running total follows you." },
+      { src: "/projects/rms/1_login.webp", w: 1280, h: 800, alt: "Sign-in screen: a 'Sign in to station' card asking for manager or owner credentials, with the note 'Works offline • All data stays on this computer'.", caption: "Sign-in for Owner, Manager or Staff — offline, data stays on the laptop." },
+      { src: "/projects/rms/2_kharcha.webp", w: 1280, h: 800, alt: "Daily Kharcha screen for 29 Nov 2026 with Items, Today and History tabs, item search, New and Excel buttons, and a list of items with per-unit prices and Add buttons.", caption: "Daily purchases (kharcha): pick items from the price list." },
+      { src: "/projects/rms/3_adding_items.webp", w: 1280, h: 800, alt: "Adding items: cooking oil set to 1 litre, and a running total bar showing ₹614 for 4 items with Undo and Review buttons.", caption: "Set quantities; a running total follows you." },
       { src: "/projects/rms/4_review.png", w: 1280, h: 800, alt: "'Check your purchase' dialog listing paneer, milk, tomato and cooking oil with quantities and prices, payment options Cash, UPI, Card and Udhaar, an optional bill photo, and a ₹614 total.", caption: "Review, choose the payment mode, confirm." },
-      { src: "/projects/rms/5_history.png", w: 1280, h: 800, alt: "Purchase history for November 2026: the month's total split into cash and udhaar, a Report button, and the items bought on 29 Nov 2026.", caption: "Monthly history with cash and udhaar totals." },
+      { src: "/projects/rms/5_history.webp", w: 1280, h: 800, alt: "Purchase history for November 2026: the month's total split into cash and udhaar, a Report button, and the items bought on 29 Nov 2026.", caption: "Monthly history with cash and udhaar totals." },
       { src: "/projects/rms/6_report.png", w: 1280, h: 800, alt: "Purchase report dialog for 1–29 Nov 2026 with quick date ranges, a table of items with quantity and price, and a Download CSV button.", caption: "Date-wise purchase report, exported as CSV." },
-      { src: "/projects/rms/9_mobile.png", w: 390, h: 844, fit: "contain", bg: "#0B0B0C", alt: "Daily Kharcha screen at phone width: the item list with Add buttons and bottom tabs for Kharcha and Staff.", caption: "The same screen at phone width." },
+      { src: "/projects/rms/9_mobile.webp", w: 390, h: 844, fit: "contain", bg: "#0B0B0C", alt: "Daily Kharcha screen at phone width: the item list with Add buttons and bottom tabs for Kharcha and Staff.", caption: "The same screen at phone width." },
     ],
     challenges: [
       {
@@ -487,7 +487,7 @@ export const projects: Project[] = [
     status: "Prototype",
     size: "lg",
     cover: {
-      src: "/projects/nft/auction.png",
+      src: "/projects/nft/auction.webp",
       alt: "Midnight NFT Auction app with a connected wallet card and two settled auctions in the marketplace.",
       w: 1800,
       h: 985,
@@ -522,7 +522,7 @@ export const projects: Project[] = [
     ],
     shots: [
       {
-        src: "/projects/nft/auction.png",
+        src: "/projects/nft/auction.webp",
         alt: "Marketplace view with a connected wallet card and two settled auctions.",
         w: 1800,
         h: 985,
@@ -625,7 +625,7 @@ export const projects: Project[] = [
     status: "Published article",
     size: "md",
     cover: {
-      src: "/projects/copilot/terminal-1.png",
+      src: "/projects/copilot/terminal-1.webp",
       alt: "Terminal session where GitHub Copilot CLI suggests a shell command for a plain-English task.",
       w: 1400,
       h: 486,
@@ -665,8 +665,8 @@ export const projects: Project[] = [
       "A helper script (helper.sh) that guides the interactive flow.",
     ],
     shots: [
-      { src: "/projects/copilot/terminal-1.png", alt: "Copilot CLI suggesting a shell command for a plain-English task.", w: 1400, h: 486, fit: "contain", bg: "#0A0D14", caption: "Suggest." },
-      { src: "/projects/copilot/terminal-3.png", alt: "Copilot CLI explaining a suggested command step by step.", w: 1400, h: 514, fit: "contain", bg: "#0A0D14", caption: "Explain." },
+      { src: "/projects/copilot/terminal-1.webp", alt: "Copilot CLI suggesting a shell command for a plain-English task.", w: 1400, h: 486, fit: "contain", bg: "#0A0D14", caption: "Suggest." },
+      { src: "/projects/copilot/terminal-3.webp", alt: "Copilot CLI explaining a suggested command step by step.", w: 1400, h: 514, fit: "contain", bg: "#0A0D14", caption: "Explain." },
     ],
     challenges: [
       {

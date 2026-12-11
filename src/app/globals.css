@@ -56,6 +56,22 @@ html[data-lite] * {
 [data-anim-line] {
   stroke-dasharray: 1 2;
 }
+/* Reduced motion: the intro is skipped (introBootScript) and every CSS animation or transition
+   jumps to its end, so pencil lines are drawn, doodles and notes are simply there. Components
+   with scripted motion check the same media query themselves. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html[data-intro="play"] [data-anim] {
     opacity: 0;

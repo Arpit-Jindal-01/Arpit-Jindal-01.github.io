@@ -11,4 +11,4 @@ export function setIntroState(state: IntroState) {
  * goes straight to the corridor, a new one gets the intro. No flash either way.
  * The intro only ever plays on the corridor ("/"); room pages never show it.
  */
-export const introBootScript = `(function(){var d=document.documentElement;if(location.pathname!=="/"){d.dataset.intro="seen";return}try{d.dataset.intro=sessionStorage.getItem("${INTRO_KEY}")?"seen":"play"}catch(e){d.dataset.intro="play"}})();`;
+export const introBootScript = `(function(){var d=document.documentElement;if(location.pathname!=="/"||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.intro="seen";return}try{d.dataset.intro=sessionStorage.getItem("${INTRO_KEY}")?"seen":"play"}catch(e){d.dataset.intro="play"}})();`;

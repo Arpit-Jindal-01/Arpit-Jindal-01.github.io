@@ -50,8 +50,8 @@
 .footer[data-home] .list li + li::before {
   margin-right: 12px;
 }
-/* narrow screens: "pick a door" takes the bottom-left corner, so the line sits just above it */
-@media (max-width: 700px) {
+/* up to tablet width "pick a door" would meet it, so the line sits just above the hint */
+@media (max-width: 900px) {
   .footer[data-home] {
     bottom: calc(clamp(12px, 3vh, 28px) + 34px);
     font-size: 12px;

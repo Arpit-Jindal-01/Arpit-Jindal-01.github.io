@@ -196,17 +196,13 @@ const doorCentre = (page, slug) =>
   await ctx.close();
 }
 
-// ---- reduced motion: everything there at once, no dust, no camera move ----
+// ---- reduced motion: the intro is skipped, the corridor is there at once, no dust, no camera move ----
 {
   const { ctx, page } = await fresh({ reducedMotion: "reduce" });
   await page.waitForTimeout(300);
-  const a = await page.evaluate(() => ({
-    border: [...document.querySelectorAll("[data-a^=border]")].map((r) => parseFloat(getComputedStyle(r).strokeDashoffset)),
-    sig: getComputedStyle(document.querySelector("[data-a=signature]")).opacity,
-  }));
-  check("reduced motion: border and name already there", a.border.every((v) => v === 0) && a.sig === "1", JSON.stringify(a));
-  await page.getByRole("button", { name: /enter my world/i }).click();
-  await page.waitForTimeout(700);
+  check("reduced motion: intro skipped, corridor shown", await page.evaluate(() =>
+    document.documentElement.dataset.intro === "seen" && !document.querySelector("[data-intro-sheet]")?.checkVisibility()));
+  await page.waitForTimeout(400);
   check("reduced motion: no dust, no drawing", await page.evaluate(() =>
     document.querySelectorAll("[data-layer=dust] circle").length === 0 && [...document.querySelectorAll("path[data-draw]")].every((p) => !p.style.strokeDasharray)));
   const c = await doorCentre(page, "about");
