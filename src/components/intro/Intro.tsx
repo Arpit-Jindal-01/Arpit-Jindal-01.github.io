@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { gsap } from "gsap";
+import { SketchBorder } from "@/components/work/Sketch";
 import { seeded, stroke } from "@/components/corridor/sketch";
 import { INTRO_KEY, setIntroState } from "./intro-state";
 import styles from "./intro.module.css";
@@ -26,6 +28,12 @@ const BUTTON = (() => {
 // The swash under the signature, in the signature's own coordinates.
 const FLOURISH = "M44 204 C200 186 420 182 560 168 C612 162 652 150 676 128";
 
+/** Proof on the first screen: each badge opens its trophy in the Achievements room. */
+const PROOF = [
+  { href: "/achievements#jigyasa", text: "Top 8 of 500+ teams, Iris'26 IIM Indore" },
+  { href: "/achievements#foodcosta", text: "First client, in daily use since 13 Nov 2026" },
+  { href: "/achievements#hackbios", text: "4th place, hackathon, Oct 2026" },
+];
 const HEADLINE = ["I", "build", "things", "for", "the", "web."];
 /** Seconds the CSS opening takes before the tagline starts writing (matches intro.module.css). */
 const CSS_OPENING = 1.5;
@@ -287,6 +295,22 @@ export function Intro() {
         <p className={styles.tagline} data-a="tagline" data-anim-clip>
           Curiosity starts with an idea. Engineering brings it to life.
         </p>
+        <p className={styles.proof} data-a="proof">
+          Shipped a restaurant management system to a real client in 13 days.
+        </p>
+        <ul className={styles.badges} data-a="badges" aria-label="Proof">
+          {PROOF.map((b, i) => (
+            <li key={b.href}>
+              <Link href={b.href} className={styles.badge}>
+                <SketchBorder seed={`proof-${i}`} className={styles.badgeBorder} double={false} />
+                <span className={styles.badgeStar} aria-hidden="true">
+                  ✦
+                </span>
+                {b.text}
+              </Link>
+            </li>
+          ))}
+        </ul>
         <div className={styles.actions}>
           <button type="button" className={styles.enter} onClick={() => enter(false)}>
             <svg className={styles.enterLine} viewBox="0 0 270 64" aria-hidden="true">

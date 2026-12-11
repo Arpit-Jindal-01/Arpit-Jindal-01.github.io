@@ -153,6 +153,7 @@ function Trophy({ a, i, on, onPick }: { a: Achievement; i: number; on: boolean; 
       type="button"
       className={styles.trophy}
       style={{ ...place(SPOTS[a.id]), "--i": i } as React.CSSProperties}
+      id={a.id}
       data-id={a.id}
       data-on={on || undefined}
       data-big={a.id === "foodcosta" || undefined}
@@ -274,6 +275,21 @@ export function TrophyCabinet() {
   const opener = useRef<HTMLElement | null>(null);
 
   useEffect(() => setArmed(true), []);
+
+  // /achievements#jigyasa (the proof badges on the intro sheet): pick that trophy and show it
+  useEffect(() => {
+    const fromHash = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (!achievements.some((x) => x.id === id)) return;
+      setSel(id);
+      requestAnimationFrame(() =>
+        document.getElementById(id)?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }),
+      );
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, []);
 
   const i = achievements.findIndex((a) => a.id === sel);
   const a = achievements[i];
