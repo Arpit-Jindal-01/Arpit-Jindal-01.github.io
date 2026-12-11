@@ -1,0 +1,59 @@
+/* The contact line on every page (SiteFooter). */
+.footer {
+  padding: 22px clamp(20px, 8vw, 120px) 28px;
+  border-top: 1px dashed color-mix(in srgb, var(--pencil) 70%, transparent);
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 14px;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.list li + li::before {
+  content: "·";
+  margin-right: 20px;
+  color: var(--pencil-ink);
+}
+.list a {
+  color: var(--graphite);
+  text-decoration: underline;
+  text-decoration-color: var(--pencil);
+  text-underline-offset: 4px;
+}
+.list a:hover {
+  text-decoration-color: var(--terracotta);
+}
+.list a:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+}
+
+/* In the corridor: a quiet line on the bottom-left edge, on the faded floor, never over a door. */
+.footer[data-home] {
+  position: fixed;
+  left: clamp(14px, 2.5vw, 30px);
+  bottom: clamp(12px, 3vh, 28px);
+  z-index: 10;
+  padding: 2px 8px;
+  border: 0;
+  font-size: 12.5px;
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  border-radius: 4px;
+}
+.footer[data-home] .list {
+  gap: 2px 12px;
+}
+.footer[data-home] .list li + li::before {
+  margin-right: 12px;
+}
+/* narrow screens: "pick a door" takes the bottom-left corner, so the line sits just above it */
+@media (max-width: 700px) {
+  .footer[data-home] {
+    bottom: calc(clamp(12px, 3vh, 28px) + 34px);
+    font-size: 12px;
+  }
+}

@@ -5,6 +5,7 @@ import { lightBootScript } from "@/components/light/light-state";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { PencilCursor } from "@/components/ui/PencilCursor";
 import { PerfGuard } from "@/components/ui/PerfGuard";
+import { SiteFooter } from "@/components/ui/SiteFooter";
 import { liteBootScript } from "@/components/ui/perf-guard";
 import { POSITIONING } from "@/data/personal";
 import "./globals.css";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <SiteHeader />
         {children}
+        <SiteFooter />
         <PencilCursor />
         <PerfGuard />
       </body>

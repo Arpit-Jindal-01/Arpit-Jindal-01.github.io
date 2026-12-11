@@ -3,9 +3,9 @@
   padding: clamp(110px, 16vh, 160px) clamp(20px, 8vw, 120px) 80px;
   animation: enter 0.6s ease both;
 }
+/* a small settle as the room arrives; never faded out, so the page is readable from the first frame */
 @keyframes enter {
   from {
-    opacity: 0;
     transform: translateY(10px);
   }
 }
