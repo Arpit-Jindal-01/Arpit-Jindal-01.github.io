@@ -151,9 +151,9 @@
 
 /* In rooms the page scrolls under the bar: give it a sheet of paper to sit on. */
 .bar[data-room] {
-  background: color-mix(in srgb, var(--paper) 86%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  /* nearly opaque paper, no backdrop blur: a blurred fixed bar is re-blurred on every scroll
+     frame, which is slow and can flicker in Chrome */
+  background: color-mix(in srgb, var(--paper) 95%, transparent);
   border-bottom: 1px solid rgba(41, 40, 36, 0.08);
 }
 

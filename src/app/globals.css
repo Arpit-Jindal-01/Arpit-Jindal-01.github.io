@@ -40,6 +40,17 @@ body::before {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.36  0 0 0 0 0.33  0 0 0 0 0.27  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
+/* Lite drawing (components/ui/perf-guard.ts): on computers that draw without a graphics chip,
+   leave out the pencil-grain and watercolour filters, which are re-run on every hover and scroll.
+   A CSS filter value beats the SVG filter attribute, so this is all it takes. */
+html[data-lite] [filter] {
+  filter: none !important;
+}
+html[data-lite] * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 /* ---- intro states (set in <head> before paint; see intro-state.ts) ---- */
 /* dash 1, gap 2: offset 1 hides the whole line, offset 0 shows it all */
 [data-anim-line] {

@@ -4,6 +4,8 @@ import { introBootScript } from "@/components/intro/intro-state";
 import { lightBootScript } from "@/components/light/light-state";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { PencilCursor } from "@/components/ui/PencilCursor";
+import { PerfGuard } from "@/components/ui/PerfGuard";
+import { liteBootScript } from "@/components/ui/perf-guard";
 import "./globals.css";
 
 const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk", weight: ["400", "500", "600", "700"] });
@@ -38,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${grotesk.variable} ${inter.variable} ${caveat.variable} ${signature.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: introBootScript + lightBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introBootScript + lightBootScript + liteBootScript }} />
         <noscript>
           <style>{`[data-intro-sheet]{display:none}[data-chrome]{opacity:1}`}</style>
         </noscript>
@@ -47,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         {children}
         <PencilCursor />
+        <PerfGuard />
       </body>
     </html>
   );
