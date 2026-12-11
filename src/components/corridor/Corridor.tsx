@@ -295,15 +295,19 @@ function Drawing({ scene, className }: { scene: Scene; className: string }) {
           <Filters key={d.room.slug} id={`${id}-${d.room.slug}`} />
         ))}
         <Filters id={`${id}-plant`} />
+        {/* The drawing fades into the paper at its edges. This used to be two masks around the whole
+            drawing, but a mask makes Chrome repaint everything under it (every filter) whenever
+            anything inside changes, and a hover then left blank frames. Paper laid over the edges
+            looks the same, since the page behind is plain paper, and repaints nothing. */}
         <radialGradient id={`${id}-fadeGrad`} cx="50%" cy="50%" r={`${L.fadeRadius}%`}>
-          <stop offset="72%" stopColor="#fff" />
-          <stop offset="100%" stopColor="#000" />
+          <stop offset="72%" style={{ stopColor: "var(--paper)", stopOpacity: 0 }} />
+          <stop offset="100%" style={{ stopColor: "var(--paper)", stopOpacity: 1 }} />
         </radialGradient>
         <linearGradient id={`${id}-sideGrad`} x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0%" stopColor="#000" />
-          <stop offset="7%" stopColor="#fff" />
-          <stop offset="93%" stopColor="#fff" />
-          <stop offset="100%" stopColor="#000" />
+          <stop offset="0%" style={{ stopColor: "var(--paper)", stopOpacity: 1 }} />
+          <stop offset="7%" style={{ stopColor: "var(--paper)", stopOpacity: 0 }} />
+          <stop offset="93%" style={{ stopColor: "var(--paper)", stopOpacity: 0 }} />
+          <stop offset="100%" style={{ stopColor: "var(--paper)", stopOpacity: 1 }} />
         </linearGradient>
         {/* light from the end window: strongest on the door edge nearer the window */}
         <linearGradient id={`${id}-sun-l`} x1="1" x2="0" y1="0" y2="0">
@@ -365,12 +369,6 @@ function Drawing({ scene, className }: { scene: Scene; className: string }) {
         <clipPath id={`${id}-easel-board`}>
           <polygon points={pts(E.inner)} />
         </clipPath>
-        <mask id={`${id}-sides`}>
-          <rect width={L.width} height={L.height} fill={`url(#${id}-sideGrad)`} />
-        </mask>
-        <mask id={`${id}-fade`}>
-          <rect width={L.width} height={L.height} fill={`url(#${id}-fadeGrad)`} />
-        </mask>
         {scene.hatches.map((h) => (
           <clipPath key={h.id} id={h.id}>
             <polygon points={pointsAttr(h.clip)} />
@@ -378,8 +376,8 @@ function Drawing({ scene, className }: { scene: Scene; className: string }) {
         ))}
       </defs>
 
-      <g mask={`url(#${id}-sides)`}>
-        <g mask={`url(#${id}-fade)`}>
+      <g data-layer="art">
+        <g>
           {/* colour regions sit under every pencil line */}
           <g data-layer="region-wash">
             {scene.regions.map((g) => (
@@ -515,6 +513,18 @@ function Drawing({ scene, className }: { scene: Scene; className: string }) {
               ))}
           </g>
         </g>
+      </g>
+
+      {/* the paper edges (see fadeGrad): fade in from the sides and from the far corners, and
+          paper beyond the drawing on screens wider or taller than it */}
+      <g data-layer="paper-edge" pointerEvents="none" aria-hidden="true">
+        <rect width={L.width} height={L.height} fill={`url(#${id}-sideGrad)`} />
+        <rect width={L.width} height={L.height} fill={`url(#${id}-fadeGrad)`} />
+        <path
+          d={`M${-L.width * 4} ${-L.height * 4}H${L.width * 5}V${L.height * 5}H${-L.width * 4}Z M0 0V${L.height}H${L.width}V0Z`}
+          fillRule="evenodd"
+          style={{ fill: "var(--paper)" }}
+        />
       </g>
 
       <g className={styles.signs}>
