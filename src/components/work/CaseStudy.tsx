@@ -80,6 +80,7 @@ export function CaseStudy({ p }: { p: Project }) {
           ))}
         </dl>
 
+        {p.links.length === 0 && <p className={styles.noLinks}>No public demo or code: {SOURCE[p.source].toLowerCase()}.</p>}
         {p.links.length > 0 && (
           <ul className={styles.links}>
             {p.links.map((l) => (
@@ -214,6 +215,22 @@ export function CaseStudy({ p }: { p: Project }) {
               </div>
             ))}
           </dl>
+        </Section>
+      )}
+
+      {p.testimonial && (
+        <Section id="client" n={num()} title="From the client">
+          {p.testimonial.quote ? (
+            <figure className={styles.testimonial}>
+              <blockquote>{p.testimonial.quote}</blockquote>
+              <figcaption>{p.testimonial.who}</figcaption>
+            </figure>
+          ) : (
+            <figure className={styles.testimonial} data-pending="">
+              <blockquote>A few words from the owner of Food Costa will go here, in their own words, once they have written them.</blockquote>
+              <figcaption>{p.testimonial.who}</figcaption>
+            </figure>
+          )}
         </Section>
       )}
 

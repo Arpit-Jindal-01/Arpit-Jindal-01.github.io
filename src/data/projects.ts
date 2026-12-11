@@ -48,6 +48,8 @@ export type Project = {
   links: { label: string; href: string; kind: "live" | "repo" | "article" }[];
   source: "public" | "private" | "team" | "none";
   note?: string;
+  /** A client's own words. `quote` stays empty until the client has actually given one (never written for them). */
+  testimonial?: { who: string; quote?: string };
   related: string[];
 };
 
@@ -314,6 +316,7 @@ export const projects: Project[] = [
       "Packaging is part of the product: a no-install zip made rollout — and reuse — possible.",
     ],
     links: [],
+    testimonial: { who: "The owner, Food Costa, Gangapur City" },
     source: "none",
     note: "Client work for a restaurant. Screenshots and logo are shown with the client's agreement. Staff names and salary data are deliberately left out.",
     related: ["trackza", "prithvinet"],
