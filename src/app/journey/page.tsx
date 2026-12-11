@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/data/seo";
 import { Road } from "@/components/rooms/journey/Road";
 import { Tags } from "@/components/rooms/journey/Tags";
 import { RoomShell } from "@/components/rooms/RoomShell";
@@ -7,10 +7,11 @@ import styles from "@/components/rooms/room.module.css";
 
 const room = rooms.find((r) => r.slug === "journey")!;
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Journey — Arpit Jindal",
   description: "Arpit Jindal's path so far: IIIT Naya Raipur, the SIGMOYD internship, the clubs and fests, HackBIOS 2K26 and every project, step by step.",
-};
+  path: "/journey",
+});
 
 export default function Page() {
   return (

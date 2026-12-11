@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/data/seo";
 import { Workshop } from "@/components/rooms/toolbox/Workshop";
 import { RoomShell } from "@/components/rooms/RoomShell";
 import { rooms } from "@/data/rooms";
@@ -6,10 +6,11 @@ import styles from "@/components/rooms/room.module.css";
 
 const room = rooms.find((r) => r.slug === "toolbox")!;
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Toolbox — Arpit Jindal",
   description: "The languages, frameworks, databases and tools Arpit Jindal builds with, and the project each one was used in.",
-};
+  path: "/toolbox",
+});
 
 export default function Page() {
   return (

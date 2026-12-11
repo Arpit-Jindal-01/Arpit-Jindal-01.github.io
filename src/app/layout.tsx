@@ -8,6 +8,7 @@ import { PerfGuard } from "@/components/ui/PerfGuard";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import { liteBootScript } from "@/components/ui/perf-guard";
 import { POSITIONING } from "@/data/personal";
+import { pageMeta, SITE_URL } from "@/data/seo";
 import "./globals.css";
 
 const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk", weight: ["400", "500", "600", "700"] });
@@ -16,22 +17,10 @@ const caveat = Caveat({ subsets: ["latin"], variable: "--font-caveat", weight: [
 // The signature at the foot of the intro sheet.
 const signature = Alex_Brush({ subsets: ["latin"], variable: "--font-signature", weight: "400" });
 
-// The site's public address, used to make social-card image URLs absolute.
-// Set SITE_URL when the domain is decided; on Vercel the production URL is picked up automatically.
-const siteUrl =
-  process.env.SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3002");
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: "Arpit Jindal — The Illustrated Corridor",
-  description: POSITIONING,
-  openGraph: {
-    type: "website",
-    siteName: "Arpit Jindal",
-    title: "Arpit Jindal — The Illustrated Corridor",
-    description: POSITIONING,
-  },
+  metadataBase: new URL(SITE_URL),
+  ...pageMeta({ title: "Arpit Jindal — The Illustrated Corridor", description: POSITIONING, path: "/" }),
+  authors: [{ name: "Arpit Jindal", url: SITE_URL }],
 };
 
 export const viewport: Viewport = {

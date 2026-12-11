@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
+import { pageMeta } from "@/data/seo";
 import Link from "next/link";
 import { projects } from "@/data/projects";
 import { achievements, education, POSITIONING, profile } from "@/data/personal";
 import styles from "./quick.module.css";
 
-export const metadata: Metadata = {
+export const metadata = pageMeta({
   title: "Quick view — Arpit Jindal",
   description: POSITIONING,
-};
+  path: "/quick",
+});
 
 /** Order on this page: the work first, newest and biggest at the top (the same order as /work). */
 const ORDER = ["trackza", "rms", "sangam", "wordoo", "prithvinet", "midnight-nft-auction", "timelock", "copilot-cli"];

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CaseStudy } from "@/components/work/CaseStudy";
 import { getProject, projects } from "@/data/projects";
+import { pageMeta } from "@/data/seo";
 
 export const dynamicParams = false;
 
@@ -13,11 +14,13 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   const { slug } = await params;
   const p = getProject(slug);
   if (!p) return {};
-  return {
+  return pageMeta({
     title: `${p.name} — Work — Arpit Jindal`,
     description: `${p.tagline} ${p.intro}`.slice(0, 300),
-    openGraph: p.cover ? { images: [{ url: p.cover.src, width: p.cover.w, height: p.cover.h, alt: p.cover.alt }] } : undefined,
-  };
+    path: `/work/${p.slug}`,
+    // a project's own screenshot when it is big and wide enough for a share card; otherwise the corridor card
+    image: p.cover && p.cover.w >= 1000 && p.cover.w / p.cover.h >= 1.3 ? { url: p.cover.src, width: p.cover.w, height: p.cover.h, alt: p.cover.alt } : undefined,
+  });
 }
 
 export default async function Page({ params }: PageProps<"/work/[slug]">) {

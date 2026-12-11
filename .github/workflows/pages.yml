@@ -26,6 +26,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx next build
+      - run: node scripts/postbuild.mjs out
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
