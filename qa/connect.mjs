@@ -67,7 +67,7 @@ const line = (page) =>
   // ---- the floor directory outside the lift ----
   const dir = await page.locator("[data-directory] li").allTextContents();
   check("a floor directory says where each floor leads, L to 04", dir.length === 5 && /Lobby/.test(dir[0]) && /you are here/.test(dir[0]) && /Conversations.*contact room/i.test(dir[4]), dir.join(" | "));
-  check("…each floor on it is a button that takes the lift", (await page.locator("[data-directory] button").count()) === 4 && (await page.getByRole("button", { name: /Floor 04, Conversations: the contact room/ }).count()) === 1);
+  check("…each floor on it is a button that takes the lift", (await page.locator("[data-directory] button").count()) === 4 && (await page.getByRole("button", { name: /04 Conversations the contact room.*Take the lift there/ }).count()) === 1);
 
   // ---- the panel ----
   const btn = page.locator("[data-floor=opportunities]");

@@ -629,10 +629,12 @@ export function Elevator() {
             </li>
             {FLOORS.map((fl, i) => (
               <li key={fl.id} data-here={(floor === i && open) || undefined}>
-                <button type="button" className={styles.dirRow} onClick={() => ride(i)} aria-label={`Floor ${fl.n}, ${fl.name}: ${DIRECTORY[i]}. Take the lift there.`}>
+                <button type="button" className={styles.dirRow} onClick={() => ride(i)}>
+                  {/* the spoken name is the visible words, plus where the button takes you */}
                   <span className={styles.dirNo}>{fl.n}</span>
-                  <span className={styles.dirName}>{fl.name}</span>
-                  <span className={styles.dirWhat}>{DIRECTORY[i]}</span>
+                  <span className={styles.dirName}> {fl.name}</span>
+                  <span className={styles.dirWhat}> {DIRECTORY[i]}</span>
+                  <span className="sr-only">. Take the lift there.</span>
                 </button>
               </li>
             ))}
