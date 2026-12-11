@@ -95,6 +95,19 @@ export const journey: Milestone[] = [
   { id: "hackasol", date: "22 – 24 Nov 2026", year: "2026", short: "Hack-a-Sol", title: "Hack-a-Sol · IIIT Naya Raipur's national hackathon", kind: "Community", summary: "IIIT Naya Raipur's flagship national-level hackathon.", role: "Sponsorship team", details: ["Reached out to companies and wrote sponsorship proposals."], source: "Arpit" },
 ];
 
+// ---------------------------------------------------------------- journey: the hanging tags
+/** Roles in clubs, fests and teams, as tags on a string at the top of the Journey room. Every
+ *  line comes from the résumé, a certificate or Arpit himself (the same facts as the road below). */
+export type RoleTag = { id: string; name: string; role: string; when: string; body: string };
+export const roleTags: RoleTag[] = [
+  { id: "money", name: "Money Matters Club", role: "Technical Head", when: "Sep 2026 – now", body: "Web tools and automations that replace manual club work." },
+  { id: "webdev", name: "Web Dev Club", role: "Core member", when: "Sep 2026 – now", body: "Club projects built through Git and GitHub pull-request workflows." },
+  { id: "technovate", name: "Technovate", role: "Design team", when: "Mar 2026", body: "Promotional material for IIIT Naya Raipur's tech fest." },
+  { id: "hackasol", name: "Hack-a-Sol", role: "Sponsorship team", when: "22 – 24 Nov 2026", body: "Reached out to companies and wrote sponsorship proposals for IIIT Naya Raipur's national hackathon." },
+  { id: "sigmoyd", name: "SIGMOYD", role: "Product, Content & Design Intern", when: "Oct – Dec 2025", body: "Product writing, branding and launch material at an AI workflow-automation company." },
+  { id: "indiaai", name: "IndiaAI Summit", role: "Volunteer", when: "29 Jan 2026", body: "Led student outreach and registrations and designed promotional material for the Digital India talk show." },
+];
+
 // ---------------------------------------------------------------- toolbox
 export type Tool = { name: string; where: string };
 export type Drawer = { id: string; label: string; note: string; tools: Tool[] };

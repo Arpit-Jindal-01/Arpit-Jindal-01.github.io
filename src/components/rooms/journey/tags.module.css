@@ -1,0 +1,253 @@
+.tags {
+  position: relative;
+  margin: 8px 0 72px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  margin-bottom: 6px;
+}
+.title {
+  margin: 0;
+  font-family: var(--font-caveat), cursive;
+  font-weight: 700;
+  font-size: 30px;
+  color: var(--terracotta-ink);
+}
+.hint {
+  margin: 0;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pencil-ink);
+}
+
+/* on narrow screens the string runs off the side: scroll along it */
+.scroller {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  margin: 0 -12px;
+  padding: 0 12px 18px;
+}
+.line {
+  position: relative;
+  min-width: 1100px;
+  padding: 14px 6px 0;
+}
+.rail {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: 6px;
+  width: calc(100% + 16px);
+  height: 16px;
+}
+.railInk {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 1.6px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+}
+.slot {
+  flex: 0 0 auto;
+  scroll-snap-align: center;
+}
+
+/* the part that swings: string and tag, pivoting on the rail */
+.swing {
+  transform-origin: 50% 0;
+  will-change: transform;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .swing {
+    animation: hangIn 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+    animation-delay: calc(var(--i) * 90ms + 150ms);
+  }
+}
+@keyframes hangIn {
+  0% {
+    transform: translateY(-24px) rotate(-6deg);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.string {
+  display: block;
+  width: 0;
+  height: calc(var(--drop) + 12px);
+  border-left: 1.4px solid var(--graphite);
+  margin-bottom: -12px; /* the string threads through the hole */
+  position: relative;
+  z-index: 2;
+}
+
+.tag {
+  all: unset;
+  display: block;
+  width: 160px;
+  height: 200px;
+  cursor: pointer;
+  perspective: 700px;
+  border-radius: 6px;
+}
+.tag:focus-visible {
+  outline: 2px dashed var(--terracotta-ink);
+  outline-offset: 6px;
+}
+
+.inner {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.tag[aria-pressed="true"] .inner {
+  transform: rotateY(180deg);
+}
+/* Each face also hides itself at the halfway point of the turn, so the right side shows even where
+   a browser does not honour backface-visibility. */
+.front,
+.back {
+  transition: visibility 0s linear 0.3s;
+}
+.back,
+.tag[aria-pressed="true"] .front {
+  visibility: hidden;
+}
+.tag[aria-pressed="true"] .back {
+  visibility: visible;
+}
+/* (no filter on .inner: a filter flattens the 3D turn, and the front shows through mirrored) */
+.tag:hover .outline {
+  filter: drop-shadow(2px 4px 0 rgba(41, 40, 36, 0.14));
+}
+
+.front,
+.back {
+  grid-area: 1 / 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 46px 14px 14px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(0deg);
+  isolation: isolate;
+}
+.back {
+  transform: rotateY(180deg);
+  justify-content: flex-start;
+  gap: 4px;
+  padding-top: 44px;
+}
+
+.outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  filter: drop-shadow(1px 2px 0 rgba(41, 40, 36, 0.08));
+  transition: filter 0.2s ease;
+}
+.card {
+  fill: #fcf9f2;
+}
+.back .card {
+  fill: #f5e7d8;
+}
+.hole {
+  fill: var(--paper);
+}
+.ink {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.name {
+  font-family: var(--font-caveat), cursive;
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--graphite);
+  margin-top: auto;
+}
+.role {
+  margin-top: 10px;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--terracotta-ink);
+  line-height: 1.35;
+}
+.turn {
+  margin-top: auto;
+  font-family: var(--font-caveat), cursive;
+  font-size: 15px;
+  color: var(--pencil-ink);
+}
+
+.backRole {
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--terracotta-ink);
+  line-height: 1.35;
+}
+.when {
+  font-family: var(--font-caveat), cursive;
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--graphite);
+}
+.body {
+  margin-top: 4px;
+  font-family: var(--font-caveat), cursive;
+  font-size: 16.5px;
+  line-height: 1.15;
+  color: var(--graphite);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inner,
+  .front,
+  .back {
+    transition: none;
+  }
+}
