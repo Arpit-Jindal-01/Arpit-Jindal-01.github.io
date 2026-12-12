@@ -414,7 +414,7 @@ export const projects: Project[] = [
     year: "2026",
     role: "Main contributor — dashboards & workflows",
     team: "2 contributors",
-    status: "Academic prototype",
+    status: "Academic prototype · live demo",
     size: "md",
     cover: {
       src: "/projects/prithvinet/logo.webp",
@@ -475,7 +475,10 @@ export const projects: Project[] = [
       "Design one dataset for several audiences by starting from each role's question.",
       "Role boundaries belong on the server; hiding a page is not access control.",
     ],
-    links: [{ label: "Repository on GitHub", href: "https://github.com/Arpit-Jindal-01/Prithvinet-E-Cell", kind: "repo" }],
+    links: [
+      { label: "prithvinet-demo.netlify.app", href: "https://prithvinet-demo.netlify.app/", kind: "live" },
+      { label: "Repository on GitHub", href: "https://github.com/Arpit-Jindal-01/Prithvinet-E-Cell", kind: "repo" },
+    ],
     source: "public",
     note: "Academic prototype — sensor feeds and forecasting depend on the configured data sources. Values in the screenshots are prototype data, not real measurements.",
     related: ["sangam", "rms"],

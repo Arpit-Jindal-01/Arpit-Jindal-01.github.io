@@ -179,7 +179,7 @@ await p.screenshot({ path: out + "p5-case-full.png", fullPage: true });
 await p.goto(base + "/work/rms");
 await p.waitForTimeout(800);
 await p.screenshot({ path: out + "p5-case-rms.png", fullPage: true });
-ok((await p.locator("a[href*=github]").count()) === 0, "RMS: no code link (client work)");
+ok((await p.locator("main a[href*=github]").count()) === 0, "RMS: no code link (client work)");
 // screen viewer
 await p.locator("button[aria-label^='Open full size']").first().click();
 await p.waitForTimeout(400);

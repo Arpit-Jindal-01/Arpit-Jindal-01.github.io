@@ -12,7 +12,6 @@ screenshots and its links. These are the gaps:
       approve or rewrite in their own words (it goes on the site only once they have said yes):
       > "Arpit built our restaurant software in under two weeks. We use it every day for purchases,
       > staff attendance and salaries, and it runs on our own laptop without the internet."
-- [ ] **PrithviNet: live demo link.** Arpit will send it.
 - [ ] **TimeLock: screenshots with activity.** The four new screenshots are real but show a fresh
       deployment (zero predictions). To show it in use: in Dev Mode, create two or three
       predictions and place a stake, then take the same screenshots again.
@@ -22,7 +21,7 @@ screenshots and its links. These are the gaps:
       TrackZa's can be recorded from its live demo; Sangam and RMS need a recording from a phone
       or the restaurant laptop.
 
-Settled: Wordoo is an Android APK, so its app screenshots stand in for a demo. TrackZa and
+Settled: PrithviNet's live demo is linked. Wordoo is an Android APK, so its app screenshots stand in for a demo. TrackZa and
 Sangam keep only their live links.
 
 ## Domain
