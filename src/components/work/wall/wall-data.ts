@@ -16,6 +16,7 @@ export type Preview =
   | { kind: "browser" | "window"; shot: Shot; url?: string; title?: string }
   | { kind: "phones"; shots: Shot[] }
   | { kind: "terminal"; shots: Shot[]; title: string }
+  | { kind: "logo"; shot: Shot; bg: string; zoom: number; fill: boolean }
   | { kind: "placeholder" };
 
 export type WallItem = {
@@ -36,9 +37,9 @@ export type WallItem = {
 
 /**
  * The order the frames hang in. The first six are the main wall (Arpit's choice; RMS is live
- * client work), the rest go to the archive. Unknown slugs go last, in data order.
+ * client work, TrackZa stays on it too), the rest go to the archive. Unknown slugs go last, in data order.
  */
-const ORDER = ["wordoo", "sangam", "rms", "prithvinet", "timelock", "copilot-cli", "trackza", "midnight-nft-auction"];
+const ORDER = ["wordoo", "sangam", "rms", "trackza", "prithvinet", "timelock", "copilot-cli", "midnight-nft-auction"];
 /** Frames per page of the wall: three across, two down. More projects add archive pages, never smaller frames. */
 export const PER_PAGE = 6;
 const SYMBOL: Record<string, Symbol> = {
@@ -58,7 +59,28 @@ const PRIVATE = /staff|salary/i;
 /** Logos, characters and painted backgrounds are artwork, not an interface. */
 const ARTWORK = /\/(logo|char\.|bg\.|still\.)/;
 
+/**
+ * Projects that have a logo show only their logo on the monitor (Arpit's choice). The logo is the
+ * project's own cover when that cover is a logo; TrackZa's cover is a screenshot, so its logo
+ * (supplied by Arpit) is named here. `zoom` crops artwork margins (PrithviNet's has a smoky border).
+ */
+const LOGO: Record<string, Shot> = {
+  trackza: { src: "/projects/trackza/logo.png", alt: "TrackZa logo: an orange app icon with a Z-shaped track, a bullet train and a food-cloche pin, beside the word 'TrackZa'.", w: 790, h: 266, bg: "#08152B" },
+};
+const LOGO_LOOK: Record<string, { bg?: string; zoom?: number; fill?: boolean }> = {
+  prithvinet: { bg: "#03060F", zoom: 1.5 },
+  timelock: { bg: "#12043F", zoom: 1.08, fill: true },
+};
+function logoFor(p: Project): Preview | null {
+  const shot = LOGO[p.slug] ?? (p.cover && /\/logo/.test(p.cover.src) ? p.cover : null);
+  if (!shot) return null;
+  const look = LOGO_LOOK[p.slug] ?? {};
+  return { kind: "logo", shot, bg: look.bg ?? shot.bg ?? "#0A0B10", zoom: look.zoom ?? 1, fill: !!look.fill };
+}
+
 export function previewFor(p: Project): Preview {
+  const logo = logoFor(p);
+  if (logo) return logo;
   const shots = p.shots.filter((s) => !PRIVATE.test(s.src) && !ARTWORK.test(s.src));
   if (!shots.length) return { kind: "placeholder" };
   const d = deviceFor(p);
@@ -93,7 +115,7 @@ export function wallItems(list: Project[] = projects): WallItem[] {
 
 /** Every image the monitor can show for a project (to warm the cache on hover). */
 export function previewSources(p: Preview): string[] {
-  if (p.kind === "browser" || p.kind === "window") return [p.shot.src];
+  if (p.kind === "browser" || p.kind === "window" || p.kind === "logo") return [p.shot.src];
   if (p.kind === "phones" || p.kind === "terminal") return p.shots.map((s) => s.src);
   return [];
 }

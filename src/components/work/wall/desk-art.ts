@@ -2,28 +2,36 @@ import { ellipse, hatch, poly, seeded, stroke, type LineOpts, type Pt, type Rng 
 
 /**
  * THE DEVELOPER'S STUDIO (the Work room), drawn once in a 1200×600 box with the same seeded
- * pencil as the corridor: one room. On the left of the back wall hangs the Project Wall (a
- * framed panel; its frames are HTML laid over it). On the right, the workstation: a desk with a
- * large monitor, keyboard, mouse, notebooks and a pencil cup, and Arpit seen from behind at a
- * three-quarter angle, sitting in his chair, coding. He is a fictional drawing (short dark hair,
- * glasses, a dark jacket), not a likeness of any photograph. Graphite and cross-hatching on
- * paper; the only colour is the screen's own light.
+ * pencil as the corridor, as one wall of one room. Left: the project board, mounted on the
+ * wall above a wooden ledge (its frames are HTML laid over it). Centre: the workstation, a wide
+ * desk with the monitor in the middle and Arpit in his chair right in front of it, seen from
+ * behind; his head sits below the screen so it never hides the preview. Right: the project
+ * sheet clipped to the wall (HTML) under a small lit CURRENTLY RUNNING sign; the desk's top
+ * drawer is labelled UPCOMING PROJECTS. He is a fictional
+ * drawing (short dark hair, glasses, a dark jacket), not a likeness of any photograph.
  */
 
 export const W = 1200;
 export const H = 600;
 /** The monitor's glass, where the HTML preview sits (art coordinates). */
-export const SCREEN = { x: 770, y: 148, w: 360, h: 212 };
-/** The framed panel the project frames hang in. */
-export const PANEL = { x: 40, y: 46, w: 480, h: 338 };
-/** Inside the panel: where the HTML wall goes. */
-export const WALL_AREA = { x: 54, y: 58, w: 452, h: 314 };
-/** The project card, leaning on the desk's drawers. */
-export const CARD = { x: 976, y: 452, w: 218, h: 144 };
-/** The CURRENTLY COOKING note, pinned to the wall above his head. */
-export const NOTE = { x: 612, y: 104, w: 104, h: 58 };
+export const SCREEN = { x: 560, y: 100, w: 360, h: 212 };
+/** The project board on the left of the wall, and the area inside it for the HTML frames. */
+export const BOARD = { x: 30, y: 44, w: 452, h: 360 };
+export const WALL_AREA = { x: 44, y: 56, w: 424, h: 336 };
+/** The project sheet clipped to the wall beside the monitor. */
+export const SHEET = { x: 958, y: 132, w: 214, h: 272 };
+/** The little lit CURRENTLY RUNNING sign above the sheet: it names what is on the screen. */
+export const SIGN = { x: 974, y: 62, w: 182, h: 46 };
+/** The paper label on the top drawer: UPCOMING PROJECTS (it opens the note). */
+export const DRAWER_LABEL = { x: 1046, y: 474, w: 122, h: 26 };
+/** The articulated desk lamp: its base on the desk, the elbow and the head's joint. */
+export const LAMP = { base: [512, 418] as Pt, elbow: [494, 300] as Pt, joint: [514, 198] as Pt };
+/** The notebooks on the desk (they open the inventor's notebook). */
+export const NOTEBOOK = { x: 494, y: 414, w: 108, h: 30 };
 /** Where his head turns from (the base of the neck). */
-export const NECK: [number, number] = [670, 296];
+export const NECK: [number, number] = [740, 403];
+/** Where he leans from (the chair's seat). */
+export const SEAT: [number, number] = [740, 562];
 
 const r = seeded(20261213);
 const L: LineOpts = { wobble: 1, overshoot: 3 };
@@ -34,8 +42,6 @@ export type Shade = { pts: Pt[]; d: string; tone: "dark" | "mid" | "light" };
 export type Part = { line: string; heavy: string; shade: Shade[]; paper: Pt[][] };
 const f = (n: number) => (Math.round(n * 10) / 10).toString();
 const empty = (): Part => ({ line: "", heavy: "", shade: [], paper: [] });
-/** The figure and his chair were drawn 20 units to the right; shift them clear of the screen. */
-const sh = (pts: Pt[]): Pt[] => pts.map(([x, y]) => [x - 20, y]);
 
 function shade(pts: Pt[], tone: Shade["tone"], angle = 58): Shade {
   if (tone === "dark") return { pts, tone, d: hatch(r, pts, angle, 2.8) + hatch(r, pts, angle - 70, 6.5) };
@@ -71,231 +77,228 @@ function strands(rr: Rng, from: Pt[], to: Pt[], n: number, bend: number): string
   return d;
 }
 
-/* ---------------------------------------------------------------- the room */
+/* ---------------------------------------------------------------- the room: rail, skirting, floor */
 export const room: Part = (() => {
   const p = empty();
-  p.line += stroke(r, [0, 24], [W, 23], { wobble: 1.6, overshoot: 0 }) + stroke(r, [0, 30], [W, 29], { wobble: 1.2, overshoot: 0 });
-  p.heavy += stroke(r, [0, 404], [W, 403], { wobble: 1.6, overshoot: 0 });
-  p.line += stroke(r, [0, 412], [W, 411], { wobble: 1.2, overshoot: 0 });
-  for (const [a, b] of [[[0, 470], [560, 468]], [[0, 540], [600, 538]], [[0, 590], [400, 589]]] as [Pt, Pt][]) p.line += stroke(r, a, b, fine);
-  p.shade.push(shade([[620, 488], [1192, 488], [1198, 596], [620, 596]], "light", 20));
+  p.line += stroke(r, [0, 20], [W, 19], { wobble: 1.6, overshoot: 0 }) + stroke(r, [0, 26], [W, 25], { wobble: 1.2, overshoot: 0 });
+  p.heavy += stroke(r, [0, 470], [W, 469], { wobble: 1.6, overshoot: 0 });
+  p.line += stroke(r, [0, 478], [W, 477], { wobble: 1.2, overshoot: 0 });
+  // the desk's shadow on the floor
+  p.shade.push(shade([[470, 590], [1186, 590], [1196, 600], [458, 600]], "mid", 15), shade([[470, 478], [1186, 478], [1186, 590], [470, 590]], "light", 20));
   return p;
 })();
 
-/* ---------------------------------------------------------------- the Project Wall's panel */
-export const panel: Part = (() => {
+/* ---------------------------------------------------------------- the project board, mounted on the wall */
+export const board: Part = (() => {
   const p = empty();
-  const { x, y, w, h } = PANEL;
+  const { x, y, w, h } = BOARD;
   const o: Pt[] = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
   p.paper.push(o);
   p.heavy += poly(r, o, L);
-  p.line += poly(r, [[x + 7, y + 7], [x + w - 7, y + 7], [x + w - 7, y + h - 7], [x + 7, y + h - 7]], fine);
-  p.shade.push(shade([[x, y], [x + w, y], [x + w - 7, y + 7], [x + 7, y + 7]], "mid", 10), shade([[x, y], [x + 7, y + 7], [x + 7, y + h - 7], [x, y + h]], "light", 80));
-  p.line += stroke(r, [x + 110, y], [x + 200, 30], tiny) + stroke(r, [x + w - 110, y], [x + w - 200, 30], tiny);
-  p.heavy += ellipse(r, [x + 200, 30], 2.2, 2.2) + ellipse(r, [x + w - 200, 30], 2.2, 2.2);
-  return p;
-})();
-/** The panel's shadow on the wall (drawn before the panel). */
-export const panelShadow: Shade = shade([[PANEL.x + PANEL.w, PANEL.y + 8], [PANEL.x + PANEL.w + 9, PANEL.y + 15], [PANEL.x + PANEL.w + 9, PANEL.y + PANEL.h + 9], [PANEL.x + 12, PANEL.y + PANEL.h + 9], [PANEL.x + 4, PANEL.y + PANEL.h]], "light", 45);
-
-/* ---------------------------------------------------------------- a low cabinet under the wall, with books and a plant */
-export const cabinet: Part = (() => {
-  const p = empty();
-  const top: Pt[] = [[70, 432], [490, 432], [496, 444], [64, 444]];
-  const front: Pt[] = [[64, 444], [496, 444], [496, 560], [64, 560]];
-  p.paper.push(top, front);
-  p.heavy += poly(r, top, fine) + poly(r, front, L);
-  for (const x of [208, 352]) p.line += stroke(r, [x, 444], [x, 560], fine);
-  for (const x of [196, 220, 340, 364]) p.line += stroke(r, [x, 498], [x, 508], { wobble: 0.3, overshoot: 0 });
-  p.shade.push(shade([[64, 444], [496, 444], [496, 452], [64, 452]], "mid", 5), shade([[64, 548], [496, 548], [496, 560], [64, 560]], "light", 30));
-  for (const x of [80, 476]) p.line += stroke(r, [x, 560], [x + (x < 200 ? -4 : 4), 576], fine);
-  p.shade.push(shade([[70, 560], [490, 560], [500, 578], [60, 578]], "light", 15));
-  // books, standing and lying
-  const books: Pt[][] = [[[96, 384], [108, 384], [108, 432], [96, 432]], [[108, 392], [118, 392], [118, 432], [108, 432]], [[118, 388], [132, 388], [132, 432], [118, 432]], [[134, 396], [146, 394], [156, 432], [144, 432]], [[170, 420], [250, 420], [250, 432], [170, 432]], [[176, 410], [242, 410], [242, 420], [176, 420]]];
-  for (const b of books) { p.paper.push(b); p.line += poly(r, b, tiny); }
-  p.shade.push(shade(books[0], "mid", 80), shade(books[2], "light", 80), shade(books[4], "light", 0));
-  // a plant in a pot
-  const pot: Pt[] = [[400, 404], [440, 404], [434, 432], [406, 432]];
-  p.paper.push(pot);
-  p.heavy += poly(r, pot, fine);
-  p.shade.push(shade(pot, "light", 70));
-  for (const [a, b] of [[[420, 404], [396, 352]], [[420, 404], [420, 340]], [[420, 404], [446, 356]], [[420, 404], [404, 372]], [[420, 404], [440, 378]]] as [Pt, Pt][]) {
-    p.line += smooth(r, [a, [(a[0] + b[0]) / 2 + (b[0] - a[0]) * 0.2, (a[1] + b[1]) / 2], b]);
-    p.line += ellipse(r, b, 6, 3.4);
+  p.line += poly(r, [[x + 8, y + 8], [x + w - 8, y + 8], [x + w - 8, y + h - 8], [x + 8, y + h - 8]], fine);
+  p.shade.push(shade([[x, y], [x + w, y], [x + w - 8, y + 8], [x + 8, y + 8]], "mid", 10), shade([[x, y], [x + 8, y + 8], [x + 8, y + h - 8], [x, y + h]], "light", 80));
+  // its shadow on the wall
+  p.shade.push(shade([[x + w, y + 6], [x + w + 8, y + 12], [x + w + 8, y + h], [x + w, y + h]], "light", 45));
+  // the wooden ledge it stands on, on two brackets fixed to the wall
+  const ledge: Pt[] = [[x - 10, y + h], [x + w + 10, y + h], [x + w + 14, y + h + 12], [x - 14, y + h + 12]];
+  p.paper.push(ledge);
+  p.heavy += poly(r, ledge, L);
+  p.shade.push(shade([[x - 14, y + h + 8], [x + w + 14, y + h + 8], [x + w + 14, y + h + 12], [x - 14, y + h + 12]], "dark", 0));
+  for (const bx of [x + 40, x + w - 52]) {
+    const br: Pt[] = [[bx, y + h + 12], [bx + 12, y + h + 12], [bx + 12, y + h + 22], [bx + 2, y + h + 36], [bx, y + h + 36]];
+    p.paper.push(br);
+    p.line += poly(r, br, fine);
+    p.shade.push(shade(br, "mid", 70));
   }
+  for (const sx of [x + 18, x + w - 18]) p.heavy += ellipse(r, [sx, y + 18], 2.2, 2.2);
   return p;
 })();
 
-/* ---------------------------------------------------------------- pencil cup */
-export const cup: Part = (() => {
+/* ---------------------------------------------------------------- the sheet's nail, and the cooking sign's box */
+export const fixings: Part = (() => {
   const p = empty();
-  const body: Pt[] = [[1148, 376], [1176, 376], [1174, 410], [1150, 410]];
-  p.paper.push(body);
-  p.line += poly(r, body, fine) + ellipse(r, [1162, 376], 14, 3.5);
-  p.shade.push(shade(body, "light", 80));
-  for (const [a, b] of [[[1154, 376], [1146, 340]], [[1162, 376], [1165, 334]], [[1170, 376], [1182, 346]]] as [Pt, Pt][]) {
-    p.line += stroke(r, a, b, tiny) + stroke(r, [a[0] + 3, a[1]], [b[0] + 3, b[1]], tiny);
-    p.heavy += stroke(r, b, [b[0] + 1.5, b[1] - 6], tiny);
-  }
+  p.heavy += ellipse(r, [SHEET.x + SHEET.w / 2, SHEET.y - 4], 2.4, 2.4);
+  p.line += stroke(r, [SHEET.x + SHEET.w / 2, SHEET.y - 4], [SHEET.x + 30, SHEET.y + 2], tiny) + stroke(r, [SHEET.x + SHEET.w / 2, SHEET.y - 4], [SHEET.x + SHEET.w - 30, SHEET.y + 2], tiny);
+  const { x, y, w, h } = SIGN;
+  const box: Pt[] = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  p.paper.push(box);
+  p.heavy += poly(r, box, L);
+  p.shade.push(shade([[x + w, y + 4], [x + w + 6, y + 9], [x + w + 6, y + h + 6], [x + 6, y + h + 6], [x, y + h], [x + w, y + h]], "light", 45));
+  // its little cable down the wall, behind the sheet
+  p.line += smooth(r, [[x + w - 20, y + h], [x + w - 16, y + h + 14], [x + w - 22, y + h + 24]]);
   return p;
 })();
 
-/* ---------------------------------------------------------------- monitor (turned a little towards him) */
+/* ---------------------------------------------------------------- monitor, centred on the desk */
 export const monitor: Part = (() => {
   const p = empty();
-  const bezel: Pt[] = [[760, 138], [1140, 138], [1140, 382], [760, 382]];
-  p.paper.push(bezel, [[753, 143], [760, 138], [760, 382], [753, 378]], [[940, 382], [960, 382], [964, 406], [936, 406]]);
+  const bezel: Pt[] = [[550, 90], [930, 90], [930, 334], [550, 334]];
+  p.paper.push(bezel, [[730, 334], [750, 334], [754, 414], [726, 414]]);
   p.heavy += poly(r, bezel, L);
   p.line += poly(r, [[SCREEN.x, SCREEN.y], [SCREEN.x + SCREEN.w, SCREEN.y], [SCREEN.x + SCREEN.w, SCREEN.y + SCREEN.h], [SCREEN.x, SCREEN.y + SCREEN.h]], fine);
-  p.line += stroke(r, [760, 138], [753, 143], tiny) + stroke(r, [753, 143], [753, 378], fine) + stroke(r, [753, 378], [760, 382], tiny);
-  p.shade.push(shade([[753, 143], [760, 138], [760, 382], [753, 378]], "mid", 80));
-  p.shade.push(shade([[760, 360], [1140, 360], [1140, 382], [760, 382]], "light", 10));
-  p.line += ellipse(r, [950, 371], 2.4, 2.4);
-  p.line += stroke(r, [940, 382], [936, 404], fine) + stroke(r, [960, 382], [964, 404], fine);
-  p.shade.push(shade([[940, 382], [960, 382], [964, 404], [936, 404]], "mid", 70));
-  p.heavy += ellipse(r, [950, 410], 56, 7);
+  p.shade.push(shade([[550, 314], [930, 314], [930, 334], [550, 334]], "light", 10));
+  p.line += stroke(r, [730, 334], [726, 412], fine) + stroke(r, [750, 334], [754, 412], fine);
+  p.shade.push(shade([[730, 334], [750, 334], [754, 412], [726, 412]], "mid", 70));
+  p.heavy += ellipse(r, [740, 416], 54, 6);
+  // its soft shadow on the wall
+  p.shade.push(shade([[930, 96], [938, 102], [938, 340], [556, 340], [550, 334], [930, 334]], "light", 45));
   return p;
 })();
 export const glass = {
   dark: shade([[SCREEN.x, SCREEN.y], [SCREEN.x + SCREEN.w, SCREEN.y], [SCREEN.x + SCREEN.w, SCREEN.y + SCREEN.h], [SCREEN.x, SCREEN.y + SCREEN.h]], "dark", 35),
-  glint: stroke(r, [800, 345], [900, 162], fine) + stroke(r, [824, 352], [924, 170], tiny),
+  glint: stroke(r, [590, 298], [690, 114], fine) + stroke(r, [614, 304], [714, 122], tiny),
 };
 
-/* ---------------------------------------------------------------- the desk */
+/* ---------------------------------------------------------------- the desk: wide, on a leg and a drawer pedestal */
 export const desk: Part = (() => {
   const p = empty();
-  const top: Pt[] = [[640, 410], [1182, 410], [1194, 470], [620, 470]];
-  const apron: Pt[] = [[620, 470], [1194, 470], [1194, 488], [620, 488]];
-  const pedestal: Pt[] = [[1010, 488], [1188, 488], [1188, 592], [1010, 592]];
-  const leg: Pt[] = [[628, 488], [642, 488], [642, 592], [628, 592]];
-  p.paper.push(top, apron, pedestal, leg);
-  p.heavy += poly(r, top, L) + stroke(r, [620, 488], [1194, 488], L) + stroke(r, [620, 470], [620, 488], fine) + stroke(r, [1194, 470], [1194, 488], fine);
-  for (const y of [422, 436, 452]) p.line += stroke(r, [660 + r() * 30, y], [820 + r() * 300, y + 0.5], { wobble: 1.4, overshoot: 0 });
+  const top: Pt[] = [[470, 418], [1180, 418], [1192, 450], [458, 450]];
+  const apron: Pt[] = [[458, 450], [1192, 450], [1192, 466], [458, 466]];
+  const leg: Pt[] = [[468, 466], [484, 466], [484, 590], [468, 590]];
+  const ped: Pt[] = [[1030, 466], [1184, 466], [1184, 590], [1030, 590]];
+  p.paper.push(top, apron, leg, ped);
+  p.heavy += poly(r, top, L) + stroke(r, [458, 466], [1192, 466], L) + stroke(r, [458, 450], [458, 466], fine) + stroke(r, [1192, 450], [1192, 466], fine);
+  for (const y of [428, 440]) p.line += stroke(r, [490 + r() * 40, y], [900 + r() * 200, y + 0.5], { wobble: 1.4, overshoot: 0 });
   p.shade.push(shade(apron, "mid", 15));
   p.line += poly(r, leg, fine);
   p.shade.push(shade(leg, "mid", 75));
-  p.heavy += poly(r, pedestal, L);
-  for (const y of [522, 556]) p.line += stroke(r, [1010, y], [1188, y], fine);
-  p.shade.push(shade([[1010, 488], [1188, 488], [1188, 498], [1010, 498]], "mid", 10));
+  p.heavy += poly(r, ped, L);
+  for (const y of [506, 548]) p.line += stroke(r, [1030, y], [1184, y], fine);
+  for (const y of [527, 569]) p.line += stroke(r, [1096, y], [1118, y], { wobble: 0.3, overshoot: 0 });
+  p.shade.push(shade([[1030, 466], [1184, 466], [1184, 476], [1030, 476]], "mid", 10));
   return p;
 })();
 
-/* ---------------------------------------------------------------- on the desk */
+/* ---------------------------------------------------------------- on the desk: notebooks, keyboard, mouse */
 export const things: Part = (() => {
   const p = empty();
-  const b1: Pt[] = [[1014, 412], [1108, 412], [1114, 426], [1010, 426]];
-  const b2: Pt[] = [[1020, 404], [1100, 404], [1106, 415], [1016, 415]];
+  const b1: Pt[] = [[500, 426], [592, 426], [598, 440], [496, 440]];
+  const b2: Pt[] = [[508, 419], [584, 419], [590, 429], [504, 429]];
   p.paper.push(b1, b2);
   p.line += poly(r, b1, fine) + poly(r, b2, fine);
-  p.shade.push(shade([[1010, 422], [1114, 422], [1114, 426], [1010, 426]], "mid", 0));
-  for (let x = 1024; x < 1096; x += 7) p.line += ellipse(r, [x, 404], 1.6, 1.4);
-  p.heavy += stroke(r, [1030, 410], [1090, 407], tiny) + stroke(r, [1030, 412], [1090, 409], tiny);
-  const kb: Pt[] = [[820, 426], [990, 426], [996, 448], [814, 448]];
+  p.shade.push(shade([[496, 436], [598, 436], [598, 440], [496, 440]], "mid", 0));
+  p.heavy += stroke(r, [516, 424], [576, 422], tiny) + stroke(r, [516, 426], [576, 424], tiny);
+  const kb: Pt[] = [[596, 422], [884, 422], [890, 440], [590, 440]];
   p.paper.push(kb);
   p.heavy += poly(r, kb, fine);
   for (let row = 0; row < 3; row++) {
-    const y = 431 + row * 5.5;
-    for (let x = 824 + row; x < 986; x += 8) p.line += stroke(r, [x, y], [x + 5, y], { wobble: 0.2, overshoot: 0 });
+    const y = 426 + row * 4.5;
+    for (let x = 600 + row; x < 880; x += 8) p.line += stroke(r, [x, y], [x + 5, y], { wobble: 0.2, overshoot: 0 });
   }
-  p.shade.push(shade([[814, 448], [996, 448], [996, 451], [814, 451]], "mid", 0));
-  p.heavy += ellipse(r, [1004, 440], 9, 5.5);
-  p.line += `M1004 434.5Q1006 424 1016 420`;
+  p.heavy += ellipse(r, [914, 434], 9, 5.5);
+  p.line += "M914 428.5Q916 422 926 419";
   return p;
 })();
 
-/* ---------------------------------------------------------------- chair (seen from behind) */
+/* ---------------------------------------------------------------- his chair, from behind */
 export const chair = {
   seat: (() => {
     const p = empty();
-    const seat = sh([[600, 498], [790, 496], [794, 516], [604, 520]]);
+    const seat: Pt[] = [[623, 550.7], [857, 550.7], [864.8, 570.9], [615.2, 573.1]];
     p.paper.push(seat);
     p.heavy += twice(seat, true);
     p.shade.push(shade(seat, "mid", 5));
-    const col = sh([[690, 520], [700, 520], [700, 560], [690, 560]]);
+    const col: Pt[] = [[733.5, 573.1], [746.5, 573.1], [746.5, 588.8], [733.5, 588.8]];
     p.heavy += stroke(r, col[0], col[3], fine) + stroke(r, col[1], col[2], fine);
     p.shade.push(shade(col, "dark", 80));
-    const hub = sh([[695, 562]])[0];
-    for (const end of sh([[612, 578], [652, 594], [742, 594], [786, 578], [700, 572]])) {
-      p.heavy += stroke(r, hub, end, fine);
-      p.line += ellipse(r, [end[0], end[1] + 4], 5, 3.5);
-    }
+    for (const end of [[646.4, 595.5], [688, 598.9], [792, 598.9], [833.6, 595.5]] as Pt[]) p.heavy += stroke(r, [740, 589.9], end, fine);
     return p;
   })(),
   back: (() => {
     const p = empty();
-    const pad = sh([[618, 376], [690, 366], [764, 372], [772, 388], [770, 484], [756, 498], [628, 500], [614, 488], [612, 390]]);
+    const pad: Pt[] = [[656.8, 463.4], [740, 454.4], [823.2, 463.4], [831, 479], [828.4, 546.2], [812.8, 557.4], [667.2, 557.4], [651.6, 546.2], [649, 479]];
     p.paper.push(pad);
     p.heavy += twice(pad, true);
     p.shade.push(shade(pad, "mid", 80));
-    p.line += smooth(r, sh([[628, 412], [692, 404], [756, 410]])) + smooth(r, sh([[630, 470], [692, 466], [754, 470]]));
+    p.line += smooth(r, [[667.2, 488], [740, 481.3], [812.8, 488]]) + smooth(r, [[669.8, 535], [740, 530.6], [810.2, 535]]);
     return p;
   })(),
 };
 
 /* ---------------------------------------------------------------- Arpit, from behind */
-/** His back in a dark jacket, his left arm by the chair, his neck and collar. */
+/** His back in a dark jacket, his arms out to the keyboard, his neck and collar. */
 export const torso: Part = (() => {
   const p = empty();
-  const coat = sh([[612, 320], [640, 304], [668, 298], [712, 298], [744, 302], [764, 314], [768, 342], [764, 384], [616, 388], [608, 350]]);
+  // arms first (behind the back): shoulder → elbow out to the side → forearm forward to the keys
+  const armL: Pt[] = [[656.8, 418.6], [623, 454.4], [604.8, 488], [617.8, 497], [636, 454.4], [641.2, 429.8], [651.6, 427.5]];
+  const armR: Pt[] = [[823.2, 418.6], [857, 454.4], [875.2, 488], [862.2, 497], [844, 454.4], [838.8, 429.8], [828.4, 427.5]];
+  const foreL: Pt[] = [[604.8, 485.8], [615.2, 432], [636, 429.8], [625.6, 492.5]];
+  const foreR: Pt[] = [[875.2, 485.8], [864.8, 432], [844, 429.8], [854.4, 492.5]];
+  for (const a of [foreL, foreR, armL, armR]) {
+    p.paper.push(a);
+    p.heavy += twice(a, true);
+    p.shade.push(shade(a, "dark", 50));
+  }
+  const coat: Pt[] = [[654.2, 425.3], [688, 407.4], [719.2, 402.9], [760.8, 402.9], [792, 407.4], [825.8, 425.3], [833.6, 461.1], [828.4, 521.6], [651.6, 521.6], [646.4, 461.1]];
   p.paper.push(coat);
   p.heavy += twice(coat, true);
   p.shade.push(shade(coat, "dark", 62));
-  p.line += smooth(r, sh([[692, 304], [694, 340], [696, 384]])) + smooth(r, sh([[636, 330], [690, 322], [748, 330]]));
-  const arm = sh([[614, 320], [600, 344], [596, 404], [606, 424], [626, 422], [632, 380], [628, 340]]);
-  p.paper.push(arm);
-  p.heavy += twice(arm, true);
-  p.shade.push(shade(arm, "dark", 40));
-  const neck = sh([[672, 282], [712, 284], [714, 302], [670, 302]]);
+  p.line += smooth(r, [[740, 407.4], [741.3, 465.6], [740, 519.4]]) + smooth(r, [[675, 434.2], [740, 427.5], [805, 434.2]]);
+  const neck: Pt[] = [[719.2, 387.2], [760.8, 387.2], [763.4, 407.4], [716.6, 407.4]];
   p.paper.push(neck);
   p.line += stroke(r, neck[0], neck[3], fine) + stroke(r, neck[1], neck[2], fine);
   p.shade.push(shade(neck, "light", 70));
-  p.heavy += smooth(r, sh([[666, 298], [690, 308], [716, 298]]));
+  p.heavy += smooth(r, [[708.8, 405.1], [740, 414.1], [771.2, 405.1]]);
   return p;
 })();
+/** Hands on the keyboard either side of him (typing moves these). */
+const leftShape: Pt[] = [[612.6, 414.1], [630.8, 409.6], [641.2, 416.3], [638.6, 427.5], [620.4, 429.8], [610, 423]];
+const rightShape: Pt[] = [[867.4, 414.1], [849.2, 409.6], [838.8, 416.3], [841.4, 427.5], [859.6, 429.8], [870, 423]];
+export const hands = { left: smooth(r, leftShape, true), leftShape, right: smooth(r, rightShape, true), rightShape };
 
-/** His right arm, reaching forward to the keyboard. */
-export const arm: Part = (() => {
-  const p = empty();
-  const upper = sh([[750, 306], [770, 314], [782, 356], [794, 392], [784, 404], [766, 398], [758, 352]]);
-  const fore = sh([[776, 390], [796, 388], [876, 426], [872, 446], [784, 408]]);
-  p.paper.push(fore, upper);
-  p.heavy += twice(upper, true);
-  p.line += twice(sh([[796, 388], [876, 426]])) + twice(sh([[784, 408], [872, 446]]));
-  p.shade.push(shade(upper, "dark", 55), shade(fore, "dark", 20));
-  p.line += stroke(r, sh([[868, 424]])[0], sh([[866, 446]])[0], tiny);
-  return p;
-})();
-
-/** Hands on the keyboard (typing moves these). */
-const rightShape = sh([[870, 428], [886, 424], [898, 430], [900, 440], [890, 446], [874, 446]]);
-const leftShape = sh([[846, 428], [858, 425], [868, 430], [868, 438], [858, 442], [847, 440]]);
-export const hands = {
-  right: smooth(r, rightShape, true) + stroke(r, sh([[884, 438]])[0], sh([[896, 439]])[0], tiny),
-  rightShape,
-  left: smooth(r, leftShape, true) + stroke(r, sh([[854, 434]])[0], sh([[865, 435]])[0], tiny),
-  leftShape,
-};
-
-/**
- * His head from behind, turned towards the screen: short dark hair from the crown, the right
- * ear, the edge of his cheek and jaw, and the arm of his glasses running forward past it.
- */
+/** His head from behind: short dark hair from the crown, both ears, the arms of his glasses. */
 export const head: Part = (() => {
   const p = empty();
-  const skull = sh([[652, 200], [676, 190], [704, 194], [726, 210], [737, 232], [739, 252], [735, 274], [724, 290], [704, 298], [682, 296], [662, 286], [650, 264], [646, 232]]);
+  const skull: Pt[] = [[740, 308.8], [768.6, 313.3], [784.2, 331.2], [789.4, 355.8], [784.2, 378.2], [768.6, 393.9], [740, 400.6], [711.4, 393.9], [695.8, 378.2], [690.6, 355.8], [695.8, 331.2], [711.4, 313.3]];
   p.paper.push(skull);
-  p.heavy += smooth(r, sh([[734, 228], [726, 208], [704, 193], [676, 189], [652, 200], [645, 232], [650, 264], [662, 286], [680, 296]]));
-  p.line += smooth(r, sh([[737, 236], [739, 254], [735, 274], [724, 290], [706, 298]]));
-  const hair = sh([[646, 236], [650, 212], [668, 194], [696, 187], [722, 197], [736, 216], [740, 236], [730, 238], [720, 244], [712, 258], [708, 272], [700, 286], [682, 292], [662, 284], [650, 264]]);
-  const flow = strands(r, sh([[650, 262], [690, 192]]), sh([[700, 284], [738, 230]]), 28, 5) + strands(r, sh([[648, 236], [700, 190]]), sh([[684, 290], [728, 206]]), 20, 3);
-  p.shade.push({ pts: hair, tone: "dark", d: hatch(r, hair, 70, 2.4) + hatch(r, hair, 15, 3.4) }, { pts: hair, tone: "dark", d: flow + strands(r, sh([[656, 270], [672, 196]]), sh([[694, 288], [734, 214]]), 24, 4) });
-  p.line += smooth(r, sh([[662, 284], [672, 290], [684, 292]])) + smooth(r, sh([[730, 238], [720, 244], [712, 258], [708, 272]]));
-  p.line += smooth(r, sh([[716, 252], [722, 248], [727, 256], [726, 270], [719, 278], [713, 274]])) + smooth(r, sh([[720, 258], [721, 268]]));
-  p.heavy += stroke(r, sh([[722, 250]])[0], sh([[740, 246]])[0], { wobble: 0.2, overshoot: 0 }) + stroke(r, sh([[722, 252.4]])[0], sh([[740, 248.4]])[0], { wobble: 0.2, overshoot: 0 });
-  p.heavy += poly(r, sh([[739, 240], [744, 239], [745, 254], [740, 255]]), tiny);
-  p.shade.push(shade(sh([[706, 290], [726, 286], [716, 300], [700, 300]]), "mid", 30));
+  p.heavy += smooth(r, skull, true);
+  const hair: Pt[] = [[693.2, 344.6], [698.4, 324.5], [716.6, 311], [740, 306.6], [763.4, 311], [781.6, 324.5], [786.8, 344.6], [784.2, 367], [773.8, 380.5], [755.6, 387.2], [740, 389.4], [724.4, 387.2], [706.2, 380.5], [695.8, 367]];
+  const flow = strands(r, [[695.8, 371.5], [740, 306.6]], [[740, 389.4], [784.2, 369.3]], 30, 4) + strands(r, [[698.4, 331.2], [766, 311]], [[719.2, 385], [781.6, 344.6]], 22, 3);
+  p.shade.push({ pts: hair, tone: "dark", d: hatch(r, hair, 80, 2.4) + hatch(r, hair, 20, 3.4) }, { pts: hair, tone: "dark", d: flow });
+  p.line += smooth(r, [[706.2, 380.5], [724.4, 387.2], [740, 389.4], [755.6, 387.2], [773.8, 380.5]]);
+  // ears, and the arms of his glasses running forward over them
+  p.line += smooth(r, [[693.2, 351.4], [685.4, 353.6], [684.1, 367], [690.6, 376], [697.1, 373.8]]) + smooth(r, [[786.8, 351.4], [794.6, 353.6], [795.9, 367], [789.4, 376], [782.9, 373.8]]);
+  p.heavy += stroke(r, [688, 353.6], [701, 344.6], { wobble: 0.2, overshoot: 0 }) + stroke(r, [792, 353.6], [779, 344.6], { wobble: 0.2, overshoot: 0 });
   return p;
 })();
 
-/** The pin for the CURRENTLY COOKING note (its words are HTML). */
-export const notePin = ellipse(r, [NOTE.x + NOTE.w / 2, NOTE.y + 4], 2.6, 2.6);
+/* ---------------------------------------------------------------- the articulated desk lamp */
+const dbl = (a: Pt, b: Pt, w: number) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = (-dy / l) * w, ny = (dx / l) * w;
+  return stroke(r, [a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], fine) + stroke(r, [a[0] - nx, a[1] - ny], [b[0] - nx, b[1] - ny], fine);
+};
+export const lamp = (() => {
+  const { base, elbow, joint } = LAMP;
+  const b = empty();
+  const foot: Pt[] = [[base[0] - 22, base[1] - 2], [base[0] + 22, base[1] - 2], [base[0] + 24, base[1] + 4], [base[0] - 24, base[1] + 4]];
+  b.paper.push(foot);
+  b.heavy += ellipse(r, [base[0], base[1] - 2], 22, 4.5) + stroke(r, [base[0] - 24, base[1] + 3], [base[0] + 24, base[1] + 3], fine);
+  b.shade.push(shade(foot, "mid", 10));
+  b.line += dbl([base[0], base[1] - 6], elbow, 2.2);
+  // the spring along the lower arm
+  for (let i = 1; i < 8; i++) {
+    const t = i / 8, x = base[0] + (elbow[0] - base[0]) * t, y = base[1] - 6 + (elbow[1] - base[1] + 6) * t;
+    b.line += stroke(r, [x - 4, y - 1], [x + 4, y + 1], tiny);
+  }
+  b.heavy += ellipse(r, elbow, 4.2, 4.2);
+  const arm = empty();
+  arm.line += dbl(elbow, joint, 2);
+  arm.heavy += ellipse(r, joint, 3.6, 3.6);
+  // the head, drawn pointing straight down from its joint (CSS turns it)
+  const head = empty();
+  const shadeP: Pt[] = [[joint[0] - 7, joint[1] + 6], [joint[0] + 7, joint[1] + 6], [joint[0] + 21, joint[1] + 36], [joint[0] - 21, joint[1] + 36]];
+  head.paper.push(shadeP);
+  head.heavy += poly(r, shadeP, fine) + ellipse(r, [joint[0], joint[1] + 36], 21, 4.6);
+  head.line += stroke(r, joint, [joint[0], joint[1] + 6], fine);
+  head.shade.push(shade(shadeP, "dark", 70));
+  return { base: b, arm, head };
+})();
+/** The lamp's light, pointing down its axis like the head (art coordinates of the rim). */
+export const lampLight = (() => {
+  const { joint } = LAMP;
+  const rim = joint[1] + 38;
+  return {
+    cone: `M${joint[0] - 19} ${rim}L${joint[0] + 19} ${rim}L${joint[0] + 78} ${rim + 196}L${joint[0] - 78} ${rim + 196}Z`,
+    bulb: { cx: joint[0], cy: rim - 1, rx: 17, ry: 3.4 },
+  };
+})();

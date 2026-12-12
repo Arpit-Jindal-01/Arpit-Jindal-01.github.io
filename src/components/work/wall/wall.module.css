@@ -7,7 +7,7 @@ main:has(> .wall) {
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: clamp(20px, 3vw, 44px);
   align-items: end;
-  padding-top: clamp(96px, 13vh, 118px);
+  padding-top: clamp(88px, 11.5vh, 112px);
 }
 main:has(> .wall) > * {
   grid-column: 1 / -1;
@@ -37,10 +37,10 @@ main:has(> .wall) > p:nth-of-type(3) {
   --warm: #b7785b;
   --sun: #e8c99b;
   --glass: #2f2d29;
-  --w: min(1320px, 100vw - 56px, (100svh - 250px) * 2);
+  --w: min(1360px, 100vw - 48px, (100svh - 252px) * 2);
   position: relative;
   width: max(var(--w), 940px);
-  margin: 18px 0 0 calc(50% - max(var(--w), 940px) / 2);
+  margin: 10px 0 0 calc(50% - max(var(--w), 940px) / 2);
 }
 
 /* ------------------------------------------------------------------ the drawing, and its window */
@@ -91,11 +91,8 @@ main:has(> .wall) > p:nth-of-type(3) {
 .panel {
   height: calc(var(--ah) / var(--vb-w) * 100cqw);
 }
-/* the card grows upwards from the desk if its text needs room */
 .card {
-  top: auto;
-  bottom: calc((var(--vb-y) + var(--vb-h) - var(--ay) - var(--ah)) / var(--vb-w) * 100cqw);
-  min-height: calc(var(--ah) / var(--vb-w) * 100cqw);
+  height: calc(var(--ah) / var(--vb-w) * 100cqw);
 }
 
 .paper {
@@ -215,9 +212,9 @@ main:has(> .wall) > p:nth-of-type(3) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 6% 5%;
+  gap: 5% 4%;
   margin: 0;
-  padding: 2% 2% 3%;
+  padding: 1.5% 1.5% 2%;
   list-style: none;
   min-height: 0;
 }
@@ -242,7 +239,7 @@ main:has(> .wall) > p:nth-of-type(3) {
 .frame {
   --lift: 0px;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto auto;
   justify-items: center;
   width: 100%;
   height: 100%;
@@ -296,6 +293,18 @@ main:has(> .wall) > p:nth-of-type(3) {
   font-size: clamp(13px, 1.1vw, 15.5px);
   font-weight: 500;
   transition: color 0.3s ease;
+}
+.note {
+  max-width: 100%;
+  margin-top: 1px;
+  overflow: hidden;
+  font-family: var(--font-caveat), cursive;
+  font-size: clamp(13px, 1.1cqw, 16px);
+  line-height: 1.1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--terracotta-ink);
+  opacity: 0.85;
 }
 .srOnly {
   position: absolute;
@@ -360,45 +369,48 @@ main:has(> .wall) > p:nth-of-type(3) {
   stroke: #6b3d29;
 }
 
-/* ------------------------------------------------------------------ the card on the desk */
+/* ------------------------------------------------------------------ the project sheet, clipped to the wall */
 .card {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: 10px 12px 11px;
+  padding: clamp(14px, 1.6cqw, 22px) clamp(12px, 1.2cqw, 16px) clamp(12px, 1.2cqw, 16px);
   background: #fbf7ee;
-  border: 1px solid rgba(41, 40, 36, 0.32);
+  border: 1px solid rgba(41, 40, 36, 0.4);
   box-shadow:
-    2px 3px 0 rgba(41, 40, 36, 0.08),
-    0 14px 24px -16px rgba(41, 40, 36, 0.55);
-  rotate: -1.2deg;
+    2px 3px 0 rgba(41, 40, 36, 0.07),
+    0 16px 26px -18px rgba(41, 40, 36, 0.55);
+  rotate: 0.5deg;
 }
 .card::before {
-  /* a strip of tape */
+  /* the clip it hangs from */
   content: "";
   position: absolute;
-  top: -8px;
+  top: -6px;
   left: 50%;
-  width: 46px;
-  height: 14px;
+  width: 40px;
+  height: 11px;
   translate: -50% 0;
-  rotate: 3deg;
-  background: rgba(232, 201, 155, 0.75);
+  border-radius: 2px;
+  background: var(--graphite);
+  box-shadow: inset 0 -3px 0 rgba(244, 240, 230, 0.18);
 }
 .cardIn {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   animation: screenIn 0.35s ease both;
 }
 .cardIdle {
-  margin: 0;
+  margin: auto 0;
   font-family: var(--font-caveat), cursive;
-  font-size: 20px;
+  font-size: clamp(17px, 1.7cqw, 23px);
   line-height: 1.15;
   color: var(--terracotta-ink);
 }
 .cardKicker {
   margin: 0;
-  font-size: 9.5px;
-  letter-spacing: 0.07em;
+  font-size: clamp(9.5px, 0.85cqw, 11px);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--pencil-ink);
 }
@@ -408,59 +420,136 @@ main:has(> .wall) > p:nth-of-type(3) {
   color: var(--terracotta-ink);
 }
 .cardName {
-  margin: 2px 0 2px;
+  margin: 6px 0 6px;
   font-family: var(--font-grotesk), sans-serif;
-  font-size: 15.5px;
+  font-size: clamp(15px, 1.5cqw, 20px);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
 .cardLine {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.35;
+  font-size: clamp(12px, 1.12cqw, 14.5px);
+  line-height: 1.4;
 }
 .cardMeta {
-  margin: 4px 0 8px;
-  font-size: 11px;
+  margin: 8px 0 0;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(41, 40, 36, 0.3);
+  font-size: clamp(11px, 0.95cqw, 12.5px);
   color: var(--pencil-ink);
 }
 .explore {
   align-self: flex-start;
+  margin-top: auto;
   min-height: 36px !important;
   padding: 0 14px !important;
-  font-size: 11.5px !important;
+  font-size: clamp(11px, 0.95cqw, 12.5px) !important;
 }
 
-/* the pinned note */
+/* the lit CURRENTLY RUNNING sign: what is on the screen */
+.sign {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15em;
+  border-radius: 2px;
+  background: #2f2d29;
+  box-shadow:
+    inset 0 0 0 3px #3d3a35,
+    inset 0 0 18px rgba(232, 201, 155, 0.18);
+  font-family: var(--font-grotesk), sans-serif;
+  color: #f3e3b9;
+  text-shadow: 0 0 8px rgba(232, 180, 110, 0.55);
+  pointer-events: none;
+}
+.signTop {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: clamp(8px, 0.72cqw, 10.5px);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.signName {
+  max-width: 92%;
+  overflow: hidden;
+  font-size: clamp(11px, 1.1cqw, 15px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lamp {
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: #7fc28a;
+  box-shadow: 0 0 6px 2px rgba(127, 194, 138, 0.65);
+  animation: glow 2.6s ease-in-out infinite;
+}
+.lamp[data-off] {
+  background: #f0a35e;
+  box-shadow: 0 0 5px 1px rgba(240, 163, 94, 0.55);
+}
+@keyframes glow {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* the paper label on the desk's top drawer: UPCOMING PROJECTS */
 .cookTag {
   display: grid;
   place-content: center;
-  padding: 4px;
-  border: 0;
+  padding: 0 4px;
+  border: 1px solid rgba(41, 40, 36, 0.55);
   border-radius: 1px;
-  background: #f3e3b9;
-  box-shadow:
-    0 1px 0 rgba(41, 40, 36, 0.25),
-    0 6px 10px -8px rgba(41, 40, 36, 0.6);
-  rotate: -3deg;
+  background: #fbf3df;
+  box-shadow: 0 1px 0 rgba(41, 40, 36, 0.2);
   font-family: var(--font-caveat), cursive;
-  font-size: clamp(14px, 1.5cqw, 20px);
+  font-size: clamp(12px, 1.25cqw, 17px);
   line-height: 1;
-  color: var(--graphite);
+  white-space: nowrap;
+  color: var(--terracotta-ink);
   cursor: pointer;
   transition:
-    rotate 0.25s ease,
-    background-color 0.25s ease;
+    background-color 0.2s ease,
+    translate 0.2s ease;
 }
 .cookTag:hover,
 .cookTag[aria-expanded="true"] {
-  rotate: 0deg;
   background: #f1d6a4;
+  translate: 0 1px;
 }
 .cookTag:focus-visible {
   outline: 2px solid var(--terracotta-ink);
   outline-offset: 3px;
+}
+
+/* the client-project mark on a frame (from the project's kicker) */
+.badge {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  padding: 2px 7px 3px;
+  border-radius: 2px;
+  background: var(--terracotta-ink);
+  box-shadow: 0 2px 4px -2px rgba(41, 40, 36, 0.6);
+  rotate: 4deg;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: clamp(8.5px, 0.75cqw, 11px);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fbf3df;
 }
 
 /* ------------------------------------------------------------------ the screen */
@@ -692,6 +781,10 @@ main:has(> .wall) > p:nth-of-type(3) {
   font-size: 13px;
   letter-spacing: 0.08em;
 }
+.cookGo {
+  white-space: nowrap;
+  font-size: 12px !important;
+}
 .cookGo,
 .explore {
   display: inline-flex;
@@ -879,11 +972,12 @@ main:has(> .wall) > p:nth-of-type(3) {
 }
 
 
-/* the cooking note opens under the pinned tag */
+/* the upcoming-projects note opens upwards from the drawer label */
 .cookNote {
   right: auto;
   bottom: auto;
   width: min(300px, 86vw);
+  translate: 0 -100%;
   rotate: -0.6deg;
 }
 
@@ -902,10 +996,10 @@ main:has(> .wall) > p:nth-of-type(3) {
   }
   /* over his shoulder: the note, his head, the monitor, his hands on the keys */
   .station {
-    --vb-x: 576;
-    --vb-y: 90;
-    --vb-w: 624;
-    --vb-h: 416;
+    --vb-x: 535;
+    --vb-y: 56;
+    --vb-w: 640;
+    --vb-h: 452;
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -989,7 +1083,42 @@ main:has(> .wall) > p:nth-of-type(3) {
     font-size: 15px;
   }
   .cookTag {
-    font-size: clamp(13px, 2.4cqw, 18px);
+    min-height: 30px;
+    translate: 0 -14px;
+    font-size: 12px;
+    white-space: normal;
+    text-align: center;
+  }
+  .cookTag:hover,
+  .cookTag[aria-expanded="true"] {
+    translate: 0 -13px;
+  }
+  /* on a phone the sign shows just its light and the project's name */
+  .sign {
+    flex-direction: row;
+    gap: 6px;
+  }
+  .signTop {
+    font-size: 0;
+    gap: 0;
+  }
+  .signTop .lamp {
+    width: 6px;
+    height: 6px;
+  }
+  .signName {
+    max-width: 78%;
+    font-size: 11px;
+  }
+  .badge {
+    font-size: 10px;
+  }
+  .card .explore {
+    margin-top: 14px;
+  }
+  .cookNote {
+    left: auto;
+    right: 0;
   }
 }
 @media (max-width: 639px) {
@@ -1025,7 +1154,553 @@ main:has(> .wall) > p:nth-of-type(3) {
   }
   .layer,
   .cardIn,
-  .cookNote {
+  .cookNote,
+  .lamp {
     animation: none;
   }
+}
+
+/* ================================================================== the living studio */
+/* the desk lamp: its arm and head turn to the monitor when a project is on it */
+.lampArm,
+.lampHead {
+  transform-box: view-box;
+  transition: rotate 0.95s cubic-bezier(0.45, 0, 0.25, 1);
+}
+.lampArm {
+  rotate: var(--arm, 0deg);
+}
+.lampHead {
+  rotate: var(--lamp, 0deg);
+  transition-delay: 0.06s;
+}
+.cone {
+  opacity: 0;
+  transition: opacity 0.7s ease 0.3s;
+}
+.bulb {
+  fill: #e6dfcd;
+  transition: fill 0.4s ease 0.25s;
+}
+.wall[data-lamp="on"] .cone {
+  opacity: 1;
+}
+.wall[data-lamp="on"] .bulb {
+  fill: #ffd796;
+}
+/* while a project is chosen the room stays dimmed: only the lamp's pool of light on the monitor
+   (and his head under it) stays bright; the chosen frame and the sheet are lit on their own */
+.dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 22% 34% at 61.7% 36%, transparent 62%, rgba(24, 23, 20, 0.2) 100%),
+    radial-gradient(ellipse 40% 62% at 61.7% 40%, transparent 40%, rgba(24, 23, 20, 0.34) 100%);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.wall[data-lamp="on"] .dim {
+  opacity: 1;
+}
+.screen {
+  transition: box-shadow 0.8s ease;
+}
+.wall[data-lamp="on"] .screen {
+  box-shadow: 0 0 36px 4px rgba(246, 201, 138, 0.3);
+}
+
+/* the screen while he works and nothing is chosen: an editor with a blinking caret */
+.editor {
+  position: absolute;
+  inset: 12% 10% 30% 8%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6%;
+}
+.editor i {
+  display: block;
+  height: 5%;
+  min-height: 3px;
+  width: calc(var(--w) * 72%);
+  margin-left: calc(var(--x) * 5%);
+  border-radius: 2px;
+  background: rgba(150, 196, 164, 0.32);
+}
+.editor i:nth-child(3n + 2) {
+  background: rgba(232, 201, 155, 0.34);
+}
+.editor i:nth-child(4n) {
+  background: rgba(176, 160, 214, 0.3);
+}
+.editor i:last-of-type {
+  animation: grow 9s ease-in-out infinite;
+}
+@keyframes grow {
+  0%,
+  20% {
+    width: 8%;
+  }
+  60%,
+  100% {
+    width: calc(var(--w) * 72%);
+  }
+}
+.caret {
+  display: block;
+  width: 2px;
+  height: 8%;
+  margin-left: 10%;
+  background: #f1d6a4;
+  animation: caret 1.1s steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* hover: the frame's lines draw themselves, colour floods in, notes appear around the drawing */
+.wash,
+.washSun {
+  transition: opacity 0.7s ease;
+}
+.frame:hover .ink,
+.frame:focus-visible .ink,
+.frame[data-active] .ink {
+  stroke-dasharray: 1;
+  animation: drawIn 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.frame:hover .soft,
+.frame:focus-visible .soft,
+.frame[data-active] .soft {
+  stroke-dasharray: 1;
+  animation: drawIn 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.18s both;
+}
+@keyframes drawIn {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.anno {
+  position: absolute;
+  font-family: var(--font-caveat), cursive;
+  font-size: clamp(10.5px, 0.95cqw, 13.5px);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--terracotta-ink);
+  opacity: 0;
+  translate: 0 3px;
+  transition:
+    opacity 0.35s ease 0.25s,
+    translate 0.35s ease 0.25s;
+  pointer-events: none;
+}
+.anno[data-a="0"] {
+  top: 5%;
+  left: 6%;
+}
+.anno[data-a="1"] {
+  right: 6%;
+  bottom: 5%;
+}
+.frame:hover .anno,
+.frame:focus-visible .anno,
+.frame[data-active] .anno {
+  opacity: 0.9;
+  translate: 0 0;
+}
+.frame[data-active] {
+  position: relative;
+  z-index: 2;
+}
+
+/* the blueprint moment after a choice */
+.bpArt,
+.bpPanel {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: rgba(70, 98, 136, 0.12);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(70, 98, 136, 0.17) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(90deg, rgba(70, 98, 136, 0.17) 0 1px, transparent 1px 22px);
+  mix-blend-mode: multiply;
+  animation: bp 1.15s ease both;
+}
+.bpPanel {
+  inset: -4px;
+  z-index: 1;
+}
+@keyframes bp {
+  0% {
+    opacity: 0;
+  }
+  22%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.bpLines {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #47648c;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  pointer-events: none;
+  animation:
+    drawIn 0.55s cubic-bezier(0.4, 0, 0.2, 1) 0.12s forwards,
+    bpFade 0.4s ease 0.78s forwards;
+}
+@keyframes bpFade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* the notebooks on the desk open the inventor's notebook */
+.notebookBtn {
+  position: absolute;
+  padding: 0;
+  border: 1.5px dashed rgba(163, 82, 52, 0.55);
+  border-radius: 4px;
+  background: rgba(232, 201, 155, 0.18);
+  cursor: pointer;
+  animation: nbHint 3.2s ease-in-out infinite;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+@keyframes nbHint {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 170, 110, 0); }
+  50% { box-shadow: 0 0 14px 3px rgba(232, 170, 110, 0.45); }
+}
+/* an always-visible pencil label beside the lamp: "inventor's notebook ↓" */
+.notebookBtn::after {
+  content: "open my notebook ↓";
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 18%;
+  padding: 4px 10px 5px;
+  border: 1px solid rgba(41, 40, 36, 0.35);
+  border-radius: 2px;
+  background: #f4ead2;
+  box-shadow: 0 2px 5px rgba(41, 40, 36, 0.18);
+  font-family: var(--font-caveat), cursive;
+  font-size: clamp(14px, 1.35cqw, 19px);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--terracotta-ink);
+  rotate: -2deg;
+  transition: translate 0.25s ease;
+}
+.notebookBtn:hover,
+.notebookBtn:focus-visible {
+  background: rgba(232, 201, 155, 0.42);
+  border-color: var(--terracotta-ink);
+  animation: none;
+}
+.notebookBtn:hover::after,
+.notebookBtn:focus-visible::after {
+  translate: 0 -2px;
+}
+.notebookBtn:focus-visible {
+  outline: 2px solid var(--terracotta-ink);
+  outline-offset: 2px;
+}
+.notebookMobile {
+  display: none;
+}
+
+/* the unfinished invention in the drawer: a pilot light, a little steam, work in progress (no number), a sketch peeking out */
+.invention {
+  position: absolute;
+  pointer-events: none;
+}
+.pilot {
+  position: absolute;
+  left: 2%;
+  top: 60%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f0a35e;
+  box-shadow: 0 0 6px 2px rgba(240, 163, 94, 0.6);
+  animation: glow 3.4s ease-in-out infinite;
+}
+.progress {
+  position: absolute;
+  left: 15%;
+  right: 6%;
+  bottom: 3%;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(41, 40, 36, 0.14);
+}
+.progress i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 28%;
+  border-radius: 2px;
+  background: var(--terracotta);
+  animation: working 4.8s ease-in-out infinite;
+}
+@keyframes working {
+  0% {
+    translate: -110% 0;
+  }
+  100% {
+    translate: 380% 0;
+  }
+}
+.steam {
+  position: absolute;
+  left: 22%;
+  bottom: 76%;
+  width: 20%;
+  height: 120%;
+}
+.steam i {
+  position: absolute;
+  bottom: 0;
+  width: 3px;
+  height: 40%;
+  border-radius: 3px;
+  background: rgba(41, 40, 36, 0.22);
+  opacity: 0;
+  animation: steam 8s ease-out infinite;
+}
+.steam i:nth-child(1) {
+  left: 10%;
+}
+.steam i:nth-child(2) {
+  left: 45%;
+  animation-delay: 0.7s;
+}
+.steam i:nth-child(3) {
+  left: 80%;
+  animation-delay: 1.4s;
+}
+@keyframes steam {
+  0%,
+  62% {
+    opacity: 0;
+    translate: 0 0;
+    scale: 1 0.6;
+  }
+  72% {
+    opacity: 0.8;
+  }
+  92%,
+  100% {
+    opacity: 0;
+    translate: 3px -120%;
+    scale: 1.6 1.1;
+  }
+}
+.peek {
+  position: absolute;
+  right: 12%;
+  bottom: 76%;
+  width: 22%;
+  height: 38%;
+  transform-origin: bottom center;
+  background-color: #e9eef4;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(70, 98, 136, 0.3) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(70, 98, 136, 0.3) 0 1px, transparent 1px 5px);
+  border: 1px solid rgba(70, 98, 136, 0.6);
+  rotate: -6deg;
+  scale: 1 0;
+  animation: peek 11s ease-in-out infinite 2s;
+}
+@keyframes peek {
+  0%,
+  64%,
+  100% {
+    scale: 1 0;
+  }
+  72%,
+  88% {
+    scale: 1 1;
+  }
+}
+
+/* the unfinished-project blueprint in the note */
+.unfinished {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 2px 0 10px;
+  background: #eef2f5;
+  border: 1px solid rgba(70, 98, 136, 0.3);
+}
+.bpGrid {
+  stroke: rgba(70, 98, 136, 0.16);
+  stroke-width: 0.6;
+}
+.bpInk {
+  fill: none;
+  stroke: #47648c;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: drawIn 1.2s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.bpDash {
+  fill: none;
+  stroke: #47648c;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.bpQ {
+  font-family: var(--font-caveat), cursive;
+  font-size: 16px;
+  fill: var(--terracotta-ink);
+}
+.bpTag {
+  font-family: var(--font-caveat), cursive;
+  font-size: 12px;
+  fill: var(--pencil-ink);
+}
+
+@media (max-width: 1023px) {
+  .notebookBtn {
+    display: none;
+  }
+  .notebookMobile {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 14px;
+    padding: 0 18px;
+    border: 1px solid rgba(41, 40, 36, 0.4);
+    border-radius: 999px;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: var(--graphite);
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lampArm,
+  .lampHead,
+  .cone,
+  .bulb,
+  .dim,
+  .screen,
+  .anno,
+  .wash,
+  .washSun {
+    transition: none;
+  }
+  .frame .ink,
+  .frame .soft,
+  .editor i,
+  .caret,
+  .pilot,
+  .progress i,
+  .steam i,
+  .peek,
+  .bpInk,
+  .notebookBtn {
+    animation: none !important;
+  }
+  .steam,
+  .peek {
+    display: none;
+  }
+}
+
+/* the board while a project is chosen: the other frames step back into the dark, the chosen one
+   stays lit; hovering or focusing another frame brings it forward again so it can be read */
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  z-index: 1;
+  pointer-events: none;
+  background: rgba(24, 23, 20, 0.2);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.wall[data-lamp="on"] .panel::after {
+  opacity: 1;
+}
+.panelHead {
+  position: relative;
+  z-index: 2;
+}
+.slot {
+  transition: opacity 0.6s ease, filter 0.6s ease;
+}
+.wall[data-lamp="on"] .slot:not(:has([data-active])) {
+  opacity: 0.42;
+  filter: grayscale(1);
+}
+.wall[data-lamp="on"] .slot:not(:has([data-active])):hover,
+.wall[data-lamp="on"] .slot:not(:has([data-active])):focus-within {
+  position: relative;
+  z-index: 2;
+  opacity: 1;
+  filter: none;
+}
+.card {
+  z-index: 2;
+}
+@media (max-width: 1023px) {
+  .panel::after {
+    display: none;
+  }
+  .wall[data-lamp="on"] .slot:not(:has([data-active])) {
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel::after,
+  .slot {
+    transition: none;
+  }
+}
+
+/* a project with a logo: the monitor shows only the logo, on the logo's own background */
+.logoScreen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.logoBox {
+  position: absolute;
+  inset: 8% 7%;
+  scale: var(--zoom, 1);
+}
+.logoBox[data-fill] {
+  inset: 0;
+}
+.logoCover {
+  object-fit: cover;
+}
+.logoFit {
+  object-fit: contain;
+  object-position: center;
+}
+.logoCover {
+  object-position: center;
 }

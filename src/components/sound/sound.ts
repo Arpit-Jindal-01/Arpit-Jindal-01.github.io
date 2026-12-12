@@ -521,3 +521,60 @@ export function drawer(dur = 0.4) {
   n.stop(t + dur + 0.05);
   window.setTimeout(() => clunk(0.45), dur * 1000);
 }
+
+// ---------------------------------------------------------------- the Work room's studio
+/** Soft keyboard clicks: `n` keys over `dur` seconds, a little uneven like real typing. */
+export function keys(n = 8, dur = 1) {
+  if (!soundOn()) return;
+  const c = audio();
+  if (!c) return;
+  note("keys");
+  let t = c.currentTime + 0.01;
+  const step = dur / n;
+  for (let i = 0; i < n; i++) {
+    const s = c.createBufferSource();
+    s.buffer = noise;
+    const bp = c.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 2600 + Math.random() * 1400;
+    bp.Q.value = 2.4;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.16 + Math.random() * 0.06, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+    s.connect(bp).connect(g).connect(fx);
+    s.start(t, Math.random() * 0.8, 0.06);
+    t += step * (0.6 + Math.random() * 0.8);
+  }
+}
+/** A small desk-lamp switch: a click down and its spring back. */
+export function lampSwitch() {
+  if (!soundOn()) return;
+  tick(1.9);
+  window.setTimeout(() => tick(1.4), 55);
+}
+/** A pencil line being drawn: a short dry scratch. */
+export function pencil(dur = 0.5) {
+  if (!soundOn()) return;
+  const c = audio();
+  if (!c) return;
+  note("pencil");
+  const t = c.currentTime + 0.005;
+  const s = c.createBufferSource();
+  s.buffer = noise;
+  const hp = c.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.value = 2200;
+  const bp = c.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.Q.value = 1.6;
+  bp.frequency.setValueAtTime(3600, t);
+  bp.frequency.linearRampToValueAtTime(5200, t + dur);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.09, t + 0.06);
+  g.gain.linearRampToValueAtTime(0.07, t + dur * 0.7);
+  g.gain.linearRampToValueAtTime(0, t + dur);
+  s.connect(hp).connect(bp).connect(g).connect(fx);
+  s.start(t, Math.random() * 0.4, dur + 0.02);
+}
