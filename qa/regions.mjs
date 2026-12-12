@@ -49,7 +49,9 @@ const pointIn = (page, id) =>
         const x = b.x + rnd() * b.width;
         const y = b.y + rnd() * b.height;
         if (x < 1 || y < 70 || x > innerWidth - 1 || y > innerHeight - 70) continue;
-        if (document.elementFromPoint(x, y)?.closest("[data-region]")?.dataset.region === id) return [x, y];
+        // a couple of pixels clear of the edge all round: the real pointer lands on whole pixels
+        const at = (dx, dy) => document.elementFromPoint(x + dx, y + dy)?.closest("[data-region]")?.dataset.region === id;
+        if (at(0, 0) && at(-2, -2) && at(2, -2) && at(-2, 2) && at(2, 2)) return [x, y];
       }
     return null;
   }, [SVG, id]);
@@ -99,7 +101,13 @@ for (const [name, vp] of [["desktop", { width: 1440, height: 900 }], ["portrait"
   check(`${name}: regions present`, ids.length >= 12, ids.join(" "));
   check(`${name}: all start in graphite`, (await lit(page)).regions.length === 0);
   for (const id of ids) {
-    const pt = await pointIn(page, id);
+    let pt = await pointIn(page, id);
+    // portrait faces one wall at a time: what is behind you is reached by turning round
+    if (!pt && name === "portrait") {
+      await page.getByRole("button", { name: /Turn around/ }).click();
+      await page.waitForTimeout(800);
+      pt = await pointIn(page, id);
+    }
     if (!pt) {
       check(`${name}: ${id} reachable by pointer`, false);
       continue;
@@ -219,7 +227,7 @@ for (const [name, vp] of [["desktop", { width: 1440, height: 900 }], ["portrait"
 {
   const { ctx, page } = await fresh({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
   const floor = await pointIn(page, "floor");
-  const wall = await pointIn(page, "wall-right");
+  const wall = await pointIn(page, "wall-left"); // the wall a phone faces first
   await page.touchscreen.tap(...floor);
   await page.waitForTimeout(850);
   check("phone: tap colours the floor", (await lit(page)).regions.join() === "floor");
@@ -231,16 +239,16 @@ for (const [name, vp] of [["desktop", { width: 1440, height: 900 }], ["portrait"
   await page.waitForTimeout(500);
   await page.touchscreen.tap(...wall);
   await page.waitForTimeout(850);
-  check("phone: tapping another region switches", (await lit(page)).regions.join() === "wall-right");
+  check("phone: tapping another region switches", (await lit(page)).regions.join() === "wall-left");
   const door = await page.evaluate(() => {
-    const a = [...document.querySelectorAll("a[data-door=about] polygon")].find((p) => p.getBoundingClientRect().width > 0);
+    const a = [...document.querySelectorAll("a[data-door=achievements] polygon")].find((p) => p.getBoundingClientRect().width > 0);
     const b = a.getBoundingClientRect();
     return [b.x + b.width / 2, b.y + b.height / 2];
   });
   await page.touchscreen.tap(...door);
   await page.waitForTimeout(850);
   let l = await lit(page);
-  check("phone: tapping a door moves the colour to it", l.regions.length === 0 && l.doors.join() === "about" && page.url() === base + "/", JSON.stringify(l));
+  check("phone: tapping a door moves the colour to it", l.regions.length === 0 && l.doors.join() === "achievements" && page.url() === base + "/", JSON.stringify(l));
   await page.touchscreen.tap(...floor);
   await page.waitForTimeout(850);
   l = await lit(page);

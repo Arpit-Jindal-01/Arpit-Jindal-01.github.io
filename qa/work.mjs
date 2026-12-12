@@ -327,7 +327,7 @@ ok(r404.status() === 404, "unknown project is a 404");
 // door → workshop
 await p.goto(base + "/");
 await p.waitForTimeout(800);
-await p.locator("svg:visible a[data-door=work] rect").first().click();
+await p.locator("svg:visible a[data-door=work] polygon").first().click();
 await p.waitForURL(base + "/work");
 await p.waitForTimeout(1500);
 ok((await p.evaluate(() => getComputedStyle(document.getElementById("door-veil")).opacity)) === "0", "door → Work room, veil lifted");

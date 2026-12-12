@@ -30,7 +30,7 @@ const leafPoints = (page, slug) =>
   check("no intro when already seen", (await page.locator("[data-intro-sheet]").count()) === 0);
   await shot(page, "01-corridor");
   const closed = await leafPoints(page, "work");
-  const workSign = page.locator(".wide-unused, svg:visible a[data-door=work] rect").first();
+  const workSign = page.locator("svg:visible a[data-door=work] polygon").first();
   await workSign.hover();
   await page.waitForTimeout(700);
   await shot(page, "02-hover-work");
@@ -87,9 +87,9 @@ const leafPoints = (page, slug) =>
   check("return: no intro", (await page.locator("[data-intro-sheet]").count()) === 0);
 
   // mouse click on a far door
-  await page.locator("svg:visible a[data-door=contact] rect").first().click();
+  await page.locator("svg:visible a[data-door=contact] polygon").first().click();
   await page.waitForURL(base + "/contact", { timeout: 6000 });
-  check("click on Contact sign opens Contact", (await page.locator("h1").innerText()) === "Contact");
+  check("click on the Contact door opens Contact", (await page.locator("h1").innerText()) === "Contact");
 
   // menu
   await page.getByRole("button", { name: "Menu" }).click();
@@ -124,7 +124,7 @@ const leafPoints = (page, slug) =>
   await page.goto(base + "/");
   await page.waitForTimeout(400);
   const t0 = Date.now();
-  await page.locator("svg:visible a[data-door=journey] rect").first().click();
+  await page.locator("svg:visible a[data-door=journey] polygon").first().click();
   await page.waitForURL(base + "/journey", { timeout: 3000 });
   const ms = Date.now() - t0;
   check("reduced motion: quick fade into room", ms < 1200, `${ms} ms`);
@@ -137,13 +137,21 @@ const leafPoints = (page, slug) =>
   await page.goto(base + "/");
   await page.waitForTimeout(500);
   await shot(page, "10-mobile-corridor");
-  const box = await page.locator("svg:visible a[data-door=toolbox] rect").first().boundingBox();
-  check("mobile: sign tap target ≥ 44px tall", box && box.height >= 44, box ? `${Math.round(box.width)}×${Math.round(box.height)}` : "");
+  // phones face one wall at a time: Work, Journey and Achievements first, then turn round for the rest
+  const facing = await page.evaluate(() => [...document.querySelectorAll("#corridor-stage a[data-door]")].filter((a) => a.getBoundingClientRect().width > 0).map((a) => a.dataset.door).join(","));
+  check("mobile: facing the left wall's three doors", facing === "work,journey,achievements", facing);
+  const names = await page.evaluate(() => [...document.querySelectorAll("#corridor-stage svg[data-face=left] [data-leaf-plaque] text")].map((t) => t.textContent).join(","));
+  check("mobile: each door carries its own name", names === "WORK,JOURNEY,ACHIEVEMENTS", names);
+  await page.getByRole("button", { name: /Turn around to the right wall/ }).tap();
+  await page.waitForTimeout(800);
+  check("mobile: turn around faces the right wall", (await page.evaluate(() => document.getElementById("corridor-stage").dataset.face)) === "right");
+  const boxes = await page.evaluate(() => [...document.querySelectorAll("#corridor-stage svg[data-face=right] a[data-door]")].map((a) => a.getBoundingClientRect()).map((r) => [Math.round(r.width), Math.round(r.height)]));
+  check("mobile: every door tap target ≥ 44px", boxes.length === 3 && boxes.every(([w, h]) => w >= 44 && h >= 44), JSON.stringify(boxes));
   // touch: the first tap colours the door in, the second opens it
-  await page.locator("svg:visible a[data-door=toolbox] rect").first().tap();
+  await page.locator("svg:visible a[data-door=toolbox] polygon").first().tap();
   await page.waitForTimeout(700);
   check("mobile: first tap stays in the corridor", page.url() === base + "/", page.url());
-  await page.locator("svg:visible a[data-door=toolbox] rect").first().tap();
+  await page.locator("svg:visible a[data-door=toolbox] polygon").first().tap();
   await page.waitForTimeout(700);
   await shot(page, "11-mobile-opening");
   await page.waitForURL(base + "/toolbox", { timeout: 6000 });

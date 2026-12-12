@@ -11,7 +11,7 @@ await ctx.addInitScript(() => sessionStorage.setItem("c2-intro-seen", "1"));
 const p = await ctx.newPage();
 await p.goto(base + "/");
 await p.waitForTimeout(800);
-const d = p.locator("svg:visible a[data-door=work] rect").first();
+const d = p.locator("svg:visible a[data-door=work] polygon").first();
 await d.hover();
 await p.waitForTimeout(150);
 const shots = [];

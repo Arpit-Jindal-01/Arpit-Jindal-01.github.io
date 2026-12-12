@@ -184,7 +184,6 @@ export function Intro() {
       // 2. We start "inside" the far window, then the camera pulls back down the corridor.
       .set(stage, { transformOrigin: origin, scale: 3.2 })
       .set(q("[data-layer=hatch], [data-layer=light], [data-layer=accent]"), { opacity: 0 })
-      .set(q("[data-layer=string]"), { opacity: 0 })
       // Phase B: every pencil line starts undrawn (a dash as long as the line, pushed off its end)
       .call(() => {
         for (const p of lines(stage)) {
@@ -197,7 +196,7 @@ export function Intro() {
       // regions wait for the corridor to settle, so a resting mouse doesn't colour one in mid-intro
       .set(q("[data-layer=region-hit]"), { pointerEvents: "none" })
       .set(q("[data-layer=sun]"), { opacity: 0, scaleY: 0.15 })
-      .set(q("[data-layer=sign]"), { opacity: 0, y: -50, rotation: (i: number) => (i % 2 ? 5 : -5), transformOrigin: "50% 0%" })
+      .set(q("[data-leaf-plaque], [data-note-for]"), { opacity: 0 })
       .to(el, { opacity: 0, duration: 0.8, ease: "power1.inOut" })
       .to(stage, { scale: 1, duration: 1.7, ease: "power3.inOut" }, "<")
       .addLabel("pulled", ">")
@@ -206,7 +205,7 @@ export function Intro() {
       .to(q("path[data-draw='1']"), { strokeDashoffset: 0, duration: 1.2, ease: "power1.inOut" }, "<0.3")
       .to(q("path[data-draw='2']"), { strokeDashoffset: 0, duration: 1.0, ease: "power1.inOut" }, "<0.25")
       .to(q("[data-draw-fill]"), { opacity: 1, duration: 0.6, ease: "power1.out" }, "<0.45")
-      // The corridor is usable as soon as the camera settles; the signs keep swinging.
+      // The corridor is usable as soon as the camera settles; the names are still being painted on.
       .call(finish, undefined, ">-0.15")
       // the camera has landed: hand the stage back untransformed (sharp lines, normal hit-testing)
       .call(() => gsap.set(stage, { clearProps: "transform,transformOrigin" }), undefined, "pulled")
@@ -218,15 +217,15 @@ export function Intro() {
       .to(q("[data-layer=sun]"), { scaleY: 1, duration: 2.4, ease: "power2.out" }, "<")
       .call(() => dust(stage), undefined, "<0.3")
       .to(q("[data-layer=accent]"), { opacity: 1, duration: 0.6 }, "-=0.5")
-      // 4. The signs drop in and swing to rest.
-      .to(q("[data-layer=string]"), { opacity: 1, duration: 0.4 }, "-=0.5")
-      .to(q("[data-layer=sign]"), { opacity: 1, y: 0, duration: 0.35, stagger: 0.07, ease: "power2.out" }, "<")
-      .to(q("[data-layer=sign]"), { rotation: 0, duration: 1.1, stagger: 0.07, ease: "elastic.out(1, 0.45)" }, "<0.15")
+      // 4. Each door's name plaque appears on it, then its note is pencilled above.
+      .to(q("[data-leaf-plaque]"), { opacity: 1, duration: 0.45, stagger: 0.07, ease: "power1.out" }, "-=0.5")
+      .to(q("[data-note-for]"), { opacity: 1, duration: 0.5, stagger: 0.07, ease: "power1.out" }, "<0.2")
       .fromTo(chrome, { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.08 }, "-=1")
       .set(q("[data-layer=region-hit]"), { clearProps: "pointerEvents" })
       .call(() => document.dispatchEvent(new Event("c2-settled")))
       .add(() => {
-        gsap.set(q("[data-layer=sun], [data-draw-fill], [data-draw-hatch]"), { clearProps: "opacity,transform" });
+        gsap.set(q("[data-layer=sun], [data-draw-fill], [data-draw-hatch], [data-leaf-plaque], [data-note-for]"), { clearProps: "opacity" });
+        gsap.set(q("[data-layer=sun]"), { clearProps: "transform" });
         for (const p of lines(stage)) {
           p.removeAttribute("pathLength");
           p.style.strokeDasharray = "";

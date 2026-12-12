@@ -37,3 +37,10 @@
     transform: none;
   }
 }
+
+/* phones face one wall at a time: the "turn around" button (CorridorTurn) takes the hint's place */
+@media (max-aspect-ratio: 1/1) {
+  .hint {
+    display: none;
+  }
+}

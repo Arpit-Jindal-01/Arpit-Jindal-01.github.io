@@ -144,7 +144,7 @@ const colourGain = (page, a, b) =>
   await page.mouse.move(b.x, b.y, { steps: 6 });
   await page.waitForTimeout(700);
   const lit = [];
-  for (const d of DOORS) if ((await wash(page, d)).opacity > 0) lit.push(d);
+  for (const d of DOORS) if (((await wash(page, d))?.opacity ?? 0) > 0) lit.push(d); // only the wall you face is on screen
   check("moving between neighbours hands the colour over", lit.length === 1 && lit[0] === "journey", lit.join(","));
   await ctx.close();
 }
@@ -192,15 +192,15 @@ const colourGain = (page, a, b) =>
 {
   const { ctx, page } = await fresh({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
   const w = await hitCentre(page, "work");
-  const t = await hitCentre(page, "toolbox");
+  const t = await hitCentre(page, "journey"); // both on the wall a phone faces first
   await page.touchscreen.tap(w.x, w.y);
   await page.waitForTimeout(800);
   await page.touchscreen.tap(t.x, t.y);
   await page.waitForTimeout(900);
   const lit = [];
-  for (const d of DOORS) if ((await wash(page, d)).opacity > 0) lit.push(d);
-  check("phone: tapping another door moves the colour there", lit.length === 1 && lit[0] === "toolbox" && page.url() === base + "/", lit.join(","));
-  await page.screenshot({ path: path.join(here, "screens", "colour-12-phone-toolbox.png") });
+  for (const d of DOORS) if (((await wash(page, d))?.opacity ?? 0) > 0) lit.push(d); // only the wall you face is on screen
+  check("phone: tapping another door moves the colour there", lit.length === 1 && lit[0] === "journey" && page.url() === base + "/", lit.join(","));
+  await page.screenshot({ path: path.join(here, "screens", "colour-12-phone-journey.png") });
   await ctx.close();
 }
 

@@ -108,7 +108,7 @@ const doorCentre = (page, slug) =>
   await page.waitForTimeout(900);
   const d = await page.evaluate(() => {
     const vis = (q) => [...document.querySelectorAll(q)].filter((e) => e.closest("svg").getBoundingClientRect().width > 0);
-    const ink = (slug) => getComputedStyle(vis(`[data-room=${slug}] [data-note=ink]`)[0]).clipPath;
+    const ink = (slug) => getComputedStyle(vis(`[data-note-for=${slug}] [data-note=ink]`)[0]).clipPath;
     return {
       inkWork: ink("work"),
       inkAbout: ink("about"),
@@ -151,7 +151,7 @@ const doorCentre = (page, slug) =>
   check("E: the room arrives", (await page.locator("h1").innerText()).toLowerCase().includes("work"));
   await page.mouse.wheel(0, 1600);
   await page.waitForTimeout(500);
-  const back = page.getByRole("link", { name: /back to corridor/i });
+  const back = page.getByRole("link", { name: /corridor/i }).last();
   check("F: Back to corridor stays on screen after scrolling", await back.evaluate((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight; }));
   await back.click();
   await page.waitForURL(base + "/");
@@ -180,14 +180,14 @@ const doorCentre = (page, slug) =>
   check("phone: intro lands in the corridor", (await page.locator("[data-intro-sheet]").count()) === 0);
   check("phone: nothing coloured by the tap on Enter", (await lit(page)).regions.length === 0, JSON.stringify(await lit(page)));
   await shot(page, "phone-C");
-  const c = await doorCentre(page, "toolbox");
+  const c = await doorCentre(page, "journey"); // phones face the left wall first
   await page.touchscreen.tap(...c);
   await page.waitForTimeout(700);
-  check("phone: first tap lights the door", (await lit(page)).doors.join() === "toolbox");
+  check("phone: first tap lights the door", (await lit(page)).doors.join() === "journey");
   await page.touchscreen.tap(...c);
-  await page.waitForURL("**/toolbox");
+  await page.waitForURL("**/journey");
   await page.waitForTimeout(800);
-  const back = page.getByRole("link", { name: /back to corridor/i });
+  const back = page.getByRole("link", { name: /corridor/i }).last();
   check("phone: Back to corridor visible in the room", await back.isVisible());
   await back.tap();
   await page.waitForURL(base + "/");

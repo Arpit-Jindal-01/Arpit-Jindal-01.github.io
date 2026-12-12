@@ -90,7 +90,7 @@ const OFF = {
     check(`${s}: its own hover personality, and only its own`, ON[s](x) && others.length === 0, others.length ? `also on: ${others}` : JSON.stringify(x));
     const lit = await page.evaluate(() => [...new Set([...document.querySelectorAll("[data-door-art][data-active]")].map((g) => g.dataset.doorArt))]);
     const note = await page.evaluate((s) => {
-      const t = [...document.querySelectorAll(`[data-room=${s}] [data-note=ink]`)].find((e) => e.closest("svg").getBoundingClientRect().width > 0);
+      const t = [...document.querySelectorAll(`[data-note-for=${s}] [data-note=ink]`)].find((e) => e.closest("svg").getBoundingClientRect().width > 0);
       return { text: t?.textContent, clip: t && getComputedStyle(t).clipPath };
     }, s);
     check(`${s}: the door lights and its note is inked as before`, lit.join() === s && /-2%/.test(note.clip ?? ""), `${lit} · “${note.text}”`);
@@ -265,17 +265,17 @@ for (const s of SLUGS) {
   check("evening and night are progressively darker", L.afternoon.l > L.evening.l && L.evening.l > L.night.l, `${L.afternoon.l.toFixed(0)} / ${L.evening.l.toFixed(0)} / ${L.night.l.toFixed(0)}`);
   check("night is cooler than afternoon", L.night.warm < L.afternoon.warm - 4, `${L.afternoon.warm.toFixed(1)} → ${L.night.warm.toFixed(1)}`);
   check("night stays readable, not black (mean luminance > 120)", L.night.l > 120, L.night.l.toFixed(0));
-  // labels stay legible at night: sign text against its board
+  // notes stay legible at night (the names are painted on the doors, so they take the evening light like the doors do)
   const signs = await page.evaluate(() => {
     const out = [];
-    for (const t of document.querySelectorAll("[data-room] text")) {
+    for (const t of document.querySelectorAll("[data-note-for] text")) {
       if (t.closest("svg").getBoundingClientRect().width === 0) continue;
       const above = t.closest("svg").querySelector("[data-layer=time]");
       out.push(!!(above.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING));
     }
     return out;
   });
-  check("night: door signs and notes sit above the darkness", signs.length > 0 && signs.every(Boolean), `${signs.filter(Boolean).length}/${signs.length}`);
+  check("night: door notes sit above the darkness", signs.length > 0 && signs.every(Boolean), `${signs.filter(Boolean).length}/${signs.length}`);
   const glow = await page.evaluate(() => [...document.querySelectorAll("[data-night-door]")].filter((g) => g.closest("svg").getBoundingClientRect().width > 0).map((g) => g.dataset.nightDoor + ":" + getComputedStyle(g).opacity));
   check("night: warm light from selected doors", glow.length === 3 && glow.every((g) => g.endsWith(":1")), glow.join(" "));
   // colour reveal still works in the dark

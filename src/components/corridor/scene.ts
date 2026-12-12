@@ -6,11 +6,11 @@
  * floorboard converges on the same vanishing point.
  */
 import { rooms, type Room } from "@/data/rooms";
-import { leafShape, type Cam, type DoorGeom } from "./geometry";
+import { camZ, leafShape, project, type Cam, type DoorGeom } from "./geometry";
 import { ellipse, hatch, poly, retrace, seeded, stroke, type Pt, type Rng } from "./sketch";
 
 export type Layout = {
-  id: "wide" | "tall";
+  id: "wide" | "tall" | "tallR";
   width: number;
   height: number;
   vp: Pt; // vanishing point on the canvas
@@ -34,6 +34,14 @@ export type Layout = {
   rug: { halfWidth: number; from: number; to: number };
   lamps: number[];
   beams: number[];
+  /** camera turn in radians (the phone views face one wall); 0 looks straight down the corridor */
+  yaw?: number;
+  /** where the wall the camera faces starts (it can begin nearer than `near`) */
+  nearFace?: number;
+  /** a phone view only draws the doors of the wall it faces (the others are behind you) */
+  doorSides?: ("left" | "right")[];
+  /** lateral position of the ceiling lamps (default: the middle of the corridor) */
+  lampX?: number;
 };
 
 export const wide: Layout = {
@@ -63,20 +71,23 @@ export const wide: Layout = {
   beams: [2.45, 3.55, 4.65],
 };
 
+/** Phone, facing the left wall (Work, Journey, Achievements); tallR faces the right wall. */
 export const tall: Layout = {
   id: "tall",
   width: 600,
   height: 1100,
-  vp: [300, 610],
-  focal: 420,
+  vp: [190, 480],
+  focal: 320,
   halfWidth: 1.5,
   ceiling: 3,
   eye: 1.55,
-  near: 0.8,
-  back: 5.4,
-  doorWidth: 0.6,
+  near: 4.25,
+  nearFace: -0.5,
+  back: 4.6,
+  doorWidth: 0.75,
   doorHeight: 2.15,
-  doorZ: { left: [2.25, 3.15, 4.05], right: [2.4, 3.3, 4.2] },
+  doorZ: { left: [0.0, 1.03, 2.06], right: [0.0, 1.03, 2.06] },
+  doorSides: ["left"],
   sign: {
     left: [[150, 150], [150, 250], [150, 350]],
     right: [[450, 170], [450, 270], [450, 370]],
@@ -85,9 +96,20 @@ export const tall: Layout = {
   showNotes: false,
   stringsToTop: true,
   fadeRadius: 78,
-  rug: { halfWidth: 0.55, from: 1.0, to: 5.0 },
-  lamps: [2.6],
-  beams: [2.4, 3.4, 4.4],
+  rug: { halfWidth: 0.4, from: 1.9, to: 4.3 },
+  lamps: [1.6],
+  lampX: -0.85,
+  beams: [4.3],
+  yaw: -1.12,
+};
+
+export const tallR: Layout = {
+  ...tall,
+  id: "tallR",
+  vp: [410, 480],
+  yaw: 1.12,
+  lampX: 0.85,
+  doorSides: ["right"],
 };
 
 export type Hatch = { id: string; clip: Pt[]; d: string; tone: "dark" | "mid" | "light" | "accent" };
@@ -102,6 +124,7 @@ export type Sign = {
   height: number;
   doorCentre: Pt;
   door: Pt[]; // door opening quad, for later hit-areas
+  noteAt: Pt; // on the wall just above the door's frame, where its handwritten note goes
 };
 
 /** Everything that belongs to one door, so it can be lit, lifted and opened on its own. */
@@ -153,15 +176,21 @@ export type Scene = {
 
 export function buildScene(L: Layout, seed = 7): Scene {
   const r: Rng = seeded(seed);
-  const cam: Cam = { vp: L.vp, focal: L.focal, eye: L.eye };
+  const cam: Cam = { vp: L.vp, focal: L.focal, eye: L.eye, yaw: L.yaw ?? 0 };
   const doors: DoorArt[] = [];
-  const P = (x: number, y: number, z: number): Pt => [
-    L.vp[0] + (L.focal * x) / z,
-    L.vp[1] - (L.focal * (y - L.eye)) / z,
-  ];
+  const P = (x: number, y: number, z: number): Pt => project(cam, x, y, z);
   const hw = L.halfWidth;
   const H = L.ceiling;
   const zn = L.near;
+  // a turned camera sees further along the wall it faces: that wall starts at nearFace instead
+  const face = Math.sign(L.yaw ?? 0);
+  const nearAt = (x: number) => {
+    if (!face || L.nearFace === undefined) return zn;
+    const t = (x / hw + 1) / 2; // 0 at the left wall, 1 at the right
+    const zl = face < 0 ? L.nearFace : zn;
+    const zr = face < 0 ? zn : L.nearFace;
+    return zl + (zr - zl) * t;
+  };
   const zb = L.back;
 
   let heavy = "";
@@ -181,7 +210,7 @@ export function buildScene(L: Layout, seed = 7): Scene {
     [-hw, H],
     [hw, H],
   ];
-  for (const [x, y] of corners) heavy += retrace(r, P(x, y, zn), P(x, y, zb), { wobble: 2 });
+  for (const [x, y] of corners) heavy += retrace(r, P(x, y, nearAt(x)), P(x, y, zb), { wobble: 2 });
   const backWall: Pt[] = [P(-hw, 0, zb), P(hw, 0, zb), P(hw, H, zb), P(-hw, H, zb)];
   heavy += poly(r, backWall, { wobble: 1.4 });
 
@@ -189,17 +218,18 @@ export function buildScene(L: Layout, seed = 7): Scene {
   const boards = Math.round((hw * 2) / 0.32);
   for (let i = 1; i < boards; i++) {
     const x = -hw + (i * 2 * hw) / boards;
-    light += stroke(r, P(x, 0, zn), P(x, 0, zb), { wobble: 1.6 });
+    const zx = nearAt(x);
+    light += stroke(r, P(x, 0, zx), P(x, 0, zb), { wobble: 1.6 });
     // a few staggered board joints
     for (let k = 0; k < 3; k++) {
-      const z = zn + 0.4 + r() * (zb - zn - 0.6);
+      const z = zx + 0.4 + r() * (zb - zx - 0.6);
       const x2 = x + (2 * hw) / boards;
       if (x2 <= hw) light += stroke(r, P(x, 0, z), P(x2, 0, z), { wobble: 0.6, overshoot: 1 });
     }
   }
   // shadow along the skirting, both sides
   for (const s of [-1, 1]) {
-    const edge: Pt[] = [P(s * hw, 0, zn), P(s * hw, 0, zb), P(s * (hw - 0.22), 0, zb), P(s * (hw - 0.22), 0, zn)];
+    const edge: Pt[] = [P(s * hw, 0, nearAt(s * hw)), P(s * hw, 0, zb), P(s * (hw - 0.22), 0, zb), P(s * (hw - 0.22), 0, nearAt(s * (hw - 0.22)))];
     addHatch(edge, s < 0 ? 62 : 118, 7, "light");
   }
 
@@ -229,7 +259,7 @@ export function buildScene(L: Layout, seed = 7): Scene {
   let plantHull: Pt[] = [];
 
   // --- ceiling: cornice, beams, lamps ---------------------------------------
-  for (const s of [-1, 1]) mid += stroke(r, P(s * hw, H - 0.14, zn), P(s * hw, H - 0.14, zb), { wobble: 1.4 });
+  for (const s of [-1, 1]) mid += stroke(r, P(s * hw, H - 0.14, nearAt(s * hw)), P(s * hw, H - 0.14, zb), { wobble: 1.4 });
   for (const z of L.beams) {
     const a = P(-hw, H, z);
     const b = P(hw, H, z);
@@ -241,20 +271,25 @@ export function buildScene(L: Layout, seed = 7): Scene {
     addHatch([a2, b2, b3, a3], 8, 5, "mid");
     beamFaces.push([a2, b2, b3, a3], [a, b, b2, a2]);
   }
+  const lx = L.lampX ?? 0; // phone views hang the lamp over the side they face, so it is in the picture
   for (const z of L.lamps) {
-    const top = P(0, H, z);
+    const top = P(lx, H, z);
     const shadeTop = H - 0.38;
-    const c = P(0, shadeTop, z);
+    const c = P(lx, shadeTop, z);
     mid += stroke(r, top, c, { wobble: 0.6, overshoot: 0 });
     const w1 = 0.09;
     const w2 = 0.26;
     const h = 0.2;
-    const shade: Pt[] = [P(-w1, shadeTop, z), P(w1, shadeTop, z), P(w2, shadeTop - h, z), P(-w2, shadeTop - h, z)];
+    // the shade is round, so it shows the camera the same outline from any side: lay it across the view
+    const yw = L.yaw ?? 0;
+    const S = (u: number, y: number) => P(lx + u * Math.cos(yw), y, z - u * Math.sin(yw));
+    const shade: Pt[] = [S(-w1, shadeTop), S(w1, shadeTop), S(w2, shadeTop - h), S(-w2, shadeTop - h)];
     heavy += poly(r, shade, { wobble: 0.8, overshoot: 2 });
     addHatch(shade, 70, 4, "dark");
-    const bulb = P(0, shadeTop - h - 0.03, z);
-    light += ellipse(r, bulb, (L.focal * 0.06) / z, (L.focal * 0.04) / z);
-    lampShapes.push({ shade, bulb, rx: (L.focal * 0.06) / z, ry: (L.focal * 0.04) / z });
+    const bulb = P(lx, shadeTop - h - 0.03, z);
+    const lz = camZ(cam, lx, z);
+    light += ellipse(r, bulb, (L.focal * 0.06) / lz, (L.focal * 0.04) / lz);
+    lampShapes.push({ shade, bulb, rx: (L.focal * 0.06) / lz, ry: (L.focal * 0.04) / lz });
   }
 
   // --- end wall: a tall window letting light in ------------------------------
@@ -285,7 +320,7 @@ export function buildScene(L: Layout, seed = 7): Scene {
     heavy += poly(r, pot, { wobble: 0.6, overshoot: 2 });
     addHatch(pot, 75, 4, "mid");
     const base = P(px, 0.45, pz);
-    const s = L.focal / pz;
+    const s = L.focal / camZ(cam, px, pz);
     potShape = pot;
     const leaves: [number, number][] = [
       [-0.5, 0.75], [-0.25, 1.05], [0.05, 1.15], [0.3, 0.95], [0.5, 0.7], [-0.1, 0.9], [0.18, 0.6],
@@ -323,9 +358,9 @@ export function buildScene(L: Layout, seed = 7): Scene {
   for (const side of ["left", "right"] as const) {
     const sx = side === "left" ? -1 : 1;
     const wallX = sx * hw;
-    const starts = L.doorZ[side];
+    const starts: number[] = !L.doorSides || L.doorSides.includes(side) ? L.doorZ[side] : [];
     const gaps: [number, number][] = [];
-    let cursor = zn;
+    let cursor = nearAt(wallX);
     for (const z0 of starts) {
       gaps.push([cursor, z0 - 0.09]);
       cursor = z0 + L.doorWidth + 0.09;
@@ -361,7 +396,7 @@ export function buildScene(L: Layout, seed = 7): Scene {
       const z1 = z0 + L.doorWidth;
       const dh = L.doorHeight;
       const trim = 0.09;
-      const recess = 0.14;
+      const recess = 0.1;
       const inX = sx * (hw + recess);
       const geom: DoorGeom = { sx: sx as -1 | 1, wallX, inX, z0, z1, dh };
       const dHatches: Hatch[] = [];
@@ -428,15 +463,15 @@ export function buildScene(L: Layout, seed = 7): Scene {
         stroke(r, [bx + 14 * scale, by], [bx + 14 * scale, stringTop], { wobble: 0.4, overshoot: 0 }) +
         stroke(r, [bx + w - 14 * scale, by], [bx + w - 14 * scale, stringTop], { wobble: 0.4, overshoot: 0 });
       const doorMid = P(wallX, dh / 2, zc);
-      signs.push({ room, centre, scale, stringTop, board, strings, width: w, height: h, doorCentre: doorMid, door: opening });
+      signs.push({ room, centre, scale, stringTop, board, strings, width: w, height: h, doorCentre: doorMid, door: opening, noteAt: P(wallX, dh + 0.3, zc) });
     });
   }
 
   // --- colour regions -------------------------------------------------------
   const sill: Pt[] = [P(-wx - 0.08, 0.78, zb), P(wx + 0.08, 0.78, zb), P(wx + 0.08, 0.85, zb), P(-wx - 0.08, 0.85, zb)];
-  const floor: Pt[] = [P(-hw, 0, zn), P(hw, 0, zn), P(hw, 0, zb), P(-hw, 0, zb)];
-  const ceiling: Pt[] = [P(-hw, H, zn), P(hw, H, zn), P(hw, H, zb), P(-hw, H, zb)];
-  const wall = (sx: number): Pt[] => [P(sx * hw, 0, zn), P(sx * hw, 0, zb), P(sx * hw, H, zb), P(sx * hw, H, zn)];
+  const floor: Pt[] = [P(-hw, 0, nearAt(-hw)), P(hw, 0, nearAt(hw)), P(hw, 0, zb), P(-hw, 0, zb)];
+  const ceiling: Pt[] = [P(-hw, H, nearAt(-hw)), P(hw, H, nearAt(hw)), P(hw, H, zb), P(-hw, H, zb)];
+  const wall = (sx: number): Pt[] => [P(sx * hw, 0, nearAt(sx * hw)), P(sx * hw, 0, zb), P(sx * hw, H, zb), P(sx * hw, H, nearAt(sx * hw))];
   const casings = (side: "left" | "right") => doors.filter((d) => d.room.side === side).map((d) => d.casing);
   const shades = lampShapes.map((l) => l.shade);
   const regions: Region[] = [

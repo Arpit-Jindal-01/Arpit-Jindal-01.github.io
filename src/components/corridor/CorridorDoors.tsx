@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { gsap } from "gsap";
 import { walkTo } from "./footprints";
 import { clunk, creak, latch, step, stopSteps } from "@/components/sound/sound";
-import { leafShape, pts, type Cam, type DoorGeom } from "./geometry";
+import { leafShape, matrix, pts, type Cam, type DoorGeom } from "./geometry";
 import { COLOUR_DOORS } from "./colour";
 import { COLOUR_EVENT } from "./CorridorRegions";
 
@@ -131,7 +131,7 @@ export function CorridorDoors() {
         all.push({
           svg,
           art,
-          sign: svg.querySelector<SVGGElement>(`[data-room="${art.dataset.doorArt}"]`),
+          sign: svg.querySelector<SVGGElement>(`[data-note-for="${art.dataset.doorArt}"]`),
           cam,
           geom: JSON.parse(art.dataset.geom!) as DoorGeom,
           centre: art.dataset.centre!.split(",").map(Number) as [number, number],
@@ -154,6 +154,7 @@ export function CorridorDoors() {
         k.setAttribute("rx", s.knobR[0].toFixed(2));
         k.setAttribute("ry", s.knobR[1].toFixed(2));
       }
+      r.art.querySelector("[data-leaf-plaque]")?.setAttribute("transform", matrix(s.plaque));
       // the watercolour follows the leaf as it swings
       r.art.querySelectorAll("[data-wash-leaf],[data-wash-glaze]").forEach((p) => p.setAttribute("points", pts(s.leaf)));
       r.art.querySelectorAll("[data-wash-panel]").forEach((p, i) => p.setAttribute("points", pts(s.panels[i])));

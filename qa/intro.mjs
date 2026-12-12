@@ -42,11 +42,11 @@ async function fresh(opts = {}) {
   check("intro removed after enter", (await page.locator("[data-intro-sheet]").count()) === 0);
   check("focus on corridor heading", await page.evaluate(() => document.activeElement?.id === "corridor-title"));
   check("stage transform cleared", await page.evaluate(() => !document.getElementById("corridor-stage").style.transform));
-  // the signs are the last thing to swing in; give them until they settle rather than one fixed instant
+  // the name plaques are the last thing to appear; give them until they settle rather than one fixed instant
   const rest = await page
-    .waitForFunction(() => [...document.querySelectorAll("[data-layer=sign]")].every((g) => getComputedStyle(g).opacity === "1"), null, { timeout: 3000 })
+    .waitForFunction(() => [...document.querySelectorAll("[data-leaf-plaque]")].every((g) => getComputedStyle(g).opacity === "1"), null, { timeout: 3000 })
     .then(() => true, () => false);
-  check("signs at rest", rest);
+  check("door names painted on", rest);
   // returning in the same tab skips the intro
   await page.reload();
   await page.waitForTimeout(400);

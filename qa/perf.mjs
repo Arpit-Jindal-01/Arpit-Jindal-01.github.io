@@ -28,7 +28,7 @@ const report = async (label) => {
 for (const slug of ["work", "contact"]) {
   await p.goto(base + "/");
   await p.waitForTimeout(800);
-  const target = p.locator(`svg:visible a[data-door=${slug}] rect`).first();
+  const target = p.locator(`svg:visible a[data-door=${slug}] polygon`).first();
   await target.hover();
   await p.waitForTimeout(150); // click soon after hovering, like a person
   await startProbe();
