@@ -3,7 +3,11 @@ footsteps-hallway.mp3
   freesound_community-footsteps-in-a-hallway-47842.mp3. Used unedited; the site cuts single
   steps out of it at play time (see src/components/sound/sound.ts, STEP_ONSETS).
 
-music-acoustic-guitar.mp3
-  "Acoustic Guitar" by 99instrumentals (Pixabay, id 648253, Pixabay Content License), supplied by
-  Arpit as 99instrumentals-acoustic-guitar-648253.mp3 on 11 Dec 2026. Levelled to -24 LUFS and
-  re-encoded at 128 kb/s with ffmpeg (loudnorm); otherwise unedited.
+music-beyond-the-silence.mp3
+  "Beyond the Silence - Ambient Emotional Heartfelt Nostalgic Music" by MeeGiStudio (Pixabay,
+  id 541101, Pixabay Content License: https://pixabay.com/service/license-summary/), chosen by
+  Arpit on 12 Dec 2026. Source: https://pixabay.com/music/beautiful-plays-beyond-the-silence-ambient-emotional-heartfelt-nostalgic-music-541101/
+  Turned down 10.25 dB to -24 LUFS and re-encoded at 112 kb/s with ffmpeg; otherwise unedited.
+
+Every other sound (doors, paper, pencil, keys, the elevator, and each room's ambience) is made
+in the browser by src/components/sound/sound.ts: no other files.

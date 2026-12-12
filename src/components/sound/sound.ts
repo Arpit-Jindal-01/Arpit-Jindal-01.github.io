@@ -1,24 +1,41 @@
 /**
- * Every sound on the site is played from here, with the Web Audio API. All of them are made in
- * the browser except the music (public/sounds/music-acoustic-guitar.mp3) and the footsteps, which
- * are single steps cut from a recording (public/sounds/footsteps-hallway.mp3). Sound is off until the visitor turns it on (and
- * browsers only allow it after a click or key press anyway); the choice is remembered.
+ * Every sound on the site is played from here, with the Web Audio API. All of it is made in the
+ * browser except the music (public/sounds/music-beyond-the-silence.mp3) and the footsteps, which
+ * are single steps cut from a recording (public/sounds/footsteps-hallway.mp3). Sound is off until
+ * the visitor turns it on (and browsers only allow it after a click or key press anyway); the
+ * choice and the two volumes are remembered.
  *
- * - music(): "Acoustic Guitar" by 99instrumentals (Pixabay), looped with a crossfade. Fades in
- *   over 3 s, out over 0.8 s, and pauses while the tab is hidden.
- * - step(): one real footstep from the recording (a synthesized one until it has loaded).
- * - latch(), creak(): a door's handle and hinges. paper(): a page or sheet. drawer(): wood on wood.
- * - tick(), ding(), whir(), clunk(): small mechanical sounds.
+ * Three buses meet in a gentle limiter:
+ * - music: "Beyond the Silence" by MeeGiStudio (Pixabay), looped with a crossfade, at the music volume.
+ * - effects: the sounds of things you do (doors, footsteps, paper, pencil, keys, the elevator), at
+ *   the effects volume, and always under the music.
+ * - ambience: a quiet bed for the room you are in (see the end of this file), at the effects
+ *   volume and lower still. It crossfades as you move between rooms.
+ * Everything pauses while the tab is hidden.
  */
 
 export const SOUND_KEY = "c2-sound";
 export const SOUND_EVENT = "c2-sound";
+export const MUSIC_VOL_KEY = "c2-sound-music";
+export const FX_VOL_KEY = "c2-sound-fx";
+export const VOLUME_EVENT = "c2-sound-volume";
 
+/** Volumes on a first visit, 0–1. */
+const DEFAULT_MUSIC = 0.8;
+const DEFAULT_FX = 0.7;
+/** Each bus at full volume: the effects and the room sit under the music. */
+const MUSIC_LEVEL = 0.9;
+const FX_LEVEL = 0.18;
+const AMB_LEVEL = 0.3;
+
+type Bus = "music" | "fx" | "amb";
 let ctx: AudioContext | null = null;
 let out: GainNode;
 let musicBus: GainNode;
 let fx: GainNode;
+let ambBus: GainNode;
 let noise: AudioBuffer;
+const taps = {} as Record<Bus, AnalyserNode>;
 let timer = 0;
 let playing = false;
 
@@ -28,6 +45,27 @@ export function soundOn() {
   } catch {
     return false;
   }
+}
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+function readVol(key: string, dflt: number) {
+  try {
+    const s = localStorage.getItem(key);
+    const v = s === null ? NaN : parseFloat(s);
+    return Number.isFinite(v) ? clamp(v) : dflt;
+  } catch {
+    return dflt;
+  }
+}
+/** The visitor's music and effects volumes, 0–1. */
+export const volumes = () => ({ music: readVol(MUSIC_VOL_KEY, DEFAULT_MUSIC), fx: readVol(FX_VOL_KEY, DEFAULT_FX) });
+
+/** Glide a level to `v` over `secs`, from wherever it is now (no clicks). */
+function ramp(p: AudioParam, v: number, secs: number, c = ctx!) {
+  const t = c.currentTime;
+  p.cancelScheduledValues(t);
+  p.setValueAtTime(p.value, t);
+  p.linearRampToValueAtTime(v, t + secs);
 }
 
 function audio() {
@@ -42,12 +80,21 @@ function audio() {
     comp.threshold.value = -14;
     comp.ratio.value = 6;
     out.connect(comp).connect(ctx.destination);
-    musicBus = ctx.createGain();
-    musicBus.gain.value = 0;
-    musicBus.connect(out);
-    fx = ctx.createGain();
-    fx.gain.value = 0.8;
-    fx.connect(out);
+    const v = volumes();
+    const bus = (name: Bus, level: number) => {
+      const g = ctx!.createGain();
+      g.gain.value = level;
+      g.connect(out);
+      // a read-only tap, so the QA can hear each bus
+      const a = ctx!.createAnalyser();
+      a.fftSize = 2048;
+      g.connect(a);
+      taps[name] = a;
+      return g;
+    };
+    musicBus = bus("music", MUSIC_LEVEL * v.music);
+    fx = bus("fx", FX_LEVEL * v.fx);
+    ambBus = bus("amb", AMB_LEVEL * v.fx);
     // a second of soft noise, reused by the effects
     noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noise.getChannelData(0);
@@ -70,27 +117,57 @@ export function setSound(on: boolean) {
   try {
     localStorage.setItem(SOUND_KEY, on ? "on" : "off");
   } catch {}
-  if (on) loadSteps();
-  if (on) music();
-  else stopMusic();
+  if (on) {
+    loadSteps();
+    music();
+    startAmbience();
+  } else {
+    stopMusic();
+    stopAmbience();
+    stopSteps();
+  }
   document.dispatchEvent(new CustomEvent(SOUND_EVENT, { detail: on }));
 }
 
+/** Set the music or effects volume (0–1), remembered. Music at 0 stops it (and its download). */
+export function setVolume(kind: "music" | "fx", value: number) {
+  const v = clamp(value);
+  try {
+    localStorage.setItem(kind === "music" ? MUSIC_VOL_KEY : FX_VOL_KEY, String(v));
+  } catch {}
+  if (ctx) {
+    if (kind === "music") ramp(musicBus.gain, MUSIC_LEVEL * v, 0.25);
+    else {
+      ramp(fx.gain, FX_LEVEL * v, 0.25);
+      ramp(ambBus.gain, AMB_LEVEL * v, 0.25);
+    }
+  }
+  if (kind === "music") {
+    if (v === 0) stopMusic();
+    else music();
+  }
+  document.dispatchEvent(new CustomEvent(VOLUME_EVENT, { detail: volumes() }));
+}
+
 // ---------------------------------------------------------------- music
-// "Acoustic Guitar" by 99instrumentals (Pixabay, Pixabay Content License: free to use, no credit
-// required), chosen by Arpit. public/sounds/music-acoustic-guitar.mp3 is that file levelled to a
-// background level (-24 LUFS) and re-encoded at 128 kb/s. It loops by crossfading its own ending
-// into its opening, so there is no gap or click at the seam.
-const MUSIC_SRC = "/sounds/music-acoustic-guitar.mp3";
-/** the track's last note has died away by here (it ends on two seconds of silence) */
-const MUSIC_END = 166.5;
+// "Beyond the Silence" by MeeGiStudio (Pixabay, Pixabay Content License: free to use, no credit
+// required), chosen by Arpit on 12 Dec 2026 for the "nostalgic cinematic" sound: piano, cello and
+// soft strings. public/sounds/music-beyond-the-silence.mp3 is that file turned down to a
+// background level (-24 LUFS) and re-encoded at 112 kb/s. It loops by crossfading its own ending
+// (which fades out by itself) into its opening, so there is no gap or click at the seam.
+const MUSIC_SRC = "/sounds/music-beyond-the-silence.mp3";
+/** the track has faded to nothing by here */
+const MUSIC_END = 146;
 const MUSIC_XF = 5;
-const MUSIC_LEVEL = 0.75;
+const MUSIC_FADE_IN = 3;
+const MUSIC_FADE_OUT = 1.2;
 
 let musicBytes: Promise<ArrayBuffer> | null = null;
 let musicBuf: AudioBuffer | null = null;
 let musicLoading: Promise<AudioBuffer | null> | null = null;
 let voices: { src: AudioBufferSourceNode; g: GainNode }[] = [];
+/** every pass of the track still making a sound, fading ones included */
+const sounding = new Set<AudioBufferSourceNode>();
 
 /** Download the track (no audio context needed). Only done once sound is on, or was on last visit. */
 export function prefetchMusic() {
@@ -132,39 +209,40 @@ function pass(c: AudioContext, buf: AudioBuffer, t: number, fade: number) {
   src.start(t, 0, end);
   const v = { src, g };
   voices.push(v);
+  sounding.add(src);
   src.onended = () => {
     voices = voices.filter((x) => x !== v);
+    sounding.delete(src);
   };
   // queue the next pass a little before it is due
+  clearTimeout(timer);
   timer = window.setTimeout(() => {
     if (playing && musicBuf) pass(c, musicBuf, next, MUSIC_XF);
   }, Math.max(0, (next - c.currentTime - 1) * 1000));
 }
 
+/** Start the music (if sound is on and the music volume is above 0). Never starts a second copy. */
 export function music() {
-  if (!soundOn()) return;
+  if (!soundOn() || volumes().music === 0) return;
   const c = audio();
   if (!c || playing) return;
   playing = true;
-  musicBus.gain.cancelScheduledValues(c.currentTime);
-  musicBus.gain.setValueAtTime(MUSIC_LEVEL, c.currentTime);
   loadMusic(c).then((buf) => {
     if (!buf || !playing || voices.length) return;
-    pass(c, buf, c.currentTime + 0.05, 3);
+    pass(c, buf, c.currentTime + 0.05, MUSIC_FADE_IN);
   });
 }
 
+/** Fade the music out (each pass on its own, so a quick restart crossfades instead of jumping). */
 export function stopMusic() {
   if (!ctx || !playing) return;
   playing = false;
   clearTimeout(timer);
   const t = ctx.currentTime;
-  musicBus.gain.cancelScheduledValues(t);
-  musicBus.gain.setValueAtTime(musicBus.gain.value, t);
-  musicBus.gain.linearRampToValueAtTime(0, t + 0.8);
   for (const v of voices) {
+    ramp(v.g.gain, 0, MUSIC_FADE_OUT);
     try {
-      v.src.stop(t + 0.85);
+      v.src.stop(t + MUSIC_FADE_OUT + 0.05);
     } catch {}
   }
   voices = [];
@@ -291,19 +369,6 @@ export function tick(pitch = 1) {
   o.start(t);
   o.stop(t + 0.15);
 }
-
-// read-only state for the QA scripts
-if (typeof window !== "undefined")
-  (window as unknown as { __c2Sound: object }).__c2Sound = {
-    playing: () => playing,
-    state: () => ctx?.state ?? "none",
-    stepsReady: () => !!steps && cuts.length,
-    liveSteps: () => live.size,
-    log: [] as string[],
-  };
-const note = (what: string) => {
-  if (typeof window !== "undefined") (window as unknown as { __c2Sound: { log: string[] } }).__c2Sound.log.push(what);
-};
 
 /** The elevator's arrival bell: one soft two-note ding. */
 export function ding() {
@@ -577,4 +642,269 @@ export function pencil(dur = 0.5) {
   g.gain.linearRampToValueAtTime(0, t + dur);
   s.connect(hp).connect(bp).connect(g).connect(fx);
   s.start(t, Math.random() * 0.4, dur + 0.02);
+}
+
+// ---------------------------------------------------------------- room ambience
+/**
+ * A quiet bed of sound for each room, made here (nothing to download), built only when sound is
+ * on and you are in that room, and crossfaded as you move. Under the music and the effects.
+ * - corridor: a soft draught along the hall, and now and then a far-off glint: something to find.
+ * - work (and the toolbox): a warm studio, the low hush of a room and the odd creak of wood.
+ * - about (and the journey and achievements): close and intimate, a page settling now and then.
+ * - contact: warm and welcoming, a small fire crackling low.
+ * The quick view has none: it is the plain page.
+ */
+export type Room = "corridor" | "work" | "about" | "contact" | "none";
+
+export function roomFor(path: string): Room {
+  const top = (path.replace(/\/+$/, "") || "/").split("/")[1] ?? "";
+  if (top === "") return "corridor";
+  if (top === "work" || top === "toolbox") return "work";
+  if (top === "about" || top === "journey" || top === "achievements") return "about";
+  if (top === "contact") return "contact";
+  if (top === "quick") return "none";
+  return "corridor"; // the 404 page is a corner of the corridor
+}
+
+type Bed = { room: Room; g: GainNode; srcs: AudioScheduledSourceNode[]; alive: boolean };
+let room: Room = "none";
+let bed: Bed | null = null;
+/** beds still sounding, the one fading out included */
+const beds = new Set<Bed>();
+const AMB_XF = 2.5;
+let bedNoiseBuf: AudioBuffer | null = null;
+
+/** Seven seconds of soft stereo noise that loops without a seam (its end is faded into its start). */
+function bedNoise(c: AudioContext) {
+  if (bedNoiseBuf) return bedNoiseBuf;
+  const sr = c.sampleRate;
+  const len = Math.floor(sr * 7);
+  const xf = Math.floor(sr * 0.5);
+  const buf = c.createBuffer(2, len, sr);
+  for (let ch = 0; ch < 2; ch++) {
+    const raw = new Float32Array(len + xf);
+    let b = 0;
+    for (let i = 0; i < raw.length; i++) {
+      b = 0.9 * b + 0.1 * (Math.random() * 2 - 1);
+      raw[i] = b * 0.15; // a whisper: the room is felt more than heard
+    }
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < len; i++) d[i] = raw[i];
+    // the extra half second fades in over the opening, so the end runs into it
+    for (let i = 0; i < xf; i++) {
+      const k = i / xf;
+      d[i] = raw[i] * Math.sqrt(k) + raw[len + i] * Math.sqrt(1 - k);
+    }
+  }
+  return (bedNoiseBuf = buf);
+}
+
+function loopOf(c: AudioContext, b: Bed) {
+  const s = c.createBufferSource();
+  s.buffer = bedNoise(c);
+  s.loop = true;
+  s.start(c.currentTime, Math.random() * 6);
+  b.srcs.push(s);
+  return s;
+}
+function filter(c: AudioContext, type: BiquadFilterType, f: number, q = 0.7) {
+  const n = c.createBiquadFilter();
+  n.type = type;
+  n.frequency.value = f;
+  n.Q.value = q;
+  return n;
+}
+function gain(c: AudioContext, v: number) {
+  const g = c.createGain();
+  g.gain.value = v;
+  return g;
+}
+/** A slow wobble of `param` by ±depth, `rate` times a second. */
+function wobble(c: AudioContext, b: Bed, param: AudioParam, rate: number, depth: number) {
+  const o = c.createOscillator();
+  o.frequency.value = rate;
+  const d = gain(c, depth);
+  o.connect(d).connect(param);
+  o.start(c.currentTime);
+  b.srcs.push(o);
+}
+/** Every `min`–`max` seconds, while this bed is the room's and the tab is in view, call `fn`. */
+function every(b: Bed, min: number, max: number, fn: (c: AudioContext) => void) {
+  window.setTimeout(() => {
+    if (!b.alive || !ctx) return;
+    if (!document.hidden && ctx.state === "running") fn(ctx);
+    every(b, min, max, fn);
+  }, (min + Math.random() * (max - min)) * 1000);
+}
+/** A short burst of filtered noise into the bed: a page settling, wood creaking. */
+function burst(c: AudioContext, to: AudioNode, opts: { f: [number, number]; q: number; dur: number; lvl: number; pan: number }) {
+  const t = c.currentTime + 0.02;
+  const s = c.createBufferSource();
+  s.buffer = noise;
+  const bp = filter(c, "bandpass", opts.f[0], opts.q);
+  bp.frequency.setValueAtTime(opts.f[0], t);
+  bp.frequency.linearRampToValueAtTime(opts.f[1], t + opts.dur);
+  const g = gain(c, 0);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(opts.lvl, t + opts.dur * 0.35);
+  g.gain.linearRampToValueAtTime(0, t + opts.dur);
+  const p = c.createStereoPanner();
+  p.pan.value = opts.pan;
+  s.connect(bp).connect(g).connect(p).connect(to);
+  s.start(t, Math.random() * 0.5, opts.dur + 0.05);
+}
+
+const BUILD: Record<Exclude<Room, "none">, (c: AudioContext, b: Bed) => void> = {
+  corridor(c, b) {
+    // two draughts, one each side, drifting at their own pace
+    for (const [pan, rate, f] of [
+      [-0.55, 0.043, 360],
+      [0.55, 0.061, 520],
+    ]) {
+      const bp = filter(c, "bandpass", f, 0.8);
+      const amp = gain(c, 0.55);
+      const p = c.createStereoPanner();
+      p.pan.value = pan;
+      loopOf(c, b).connect(bp).connect(amp).connect(p).connect(b.g);
+      wobble(c, b, bp.frequency, rate, f * 0.35);
+      wobble(c, b, amp.gain, rate * 1.7, 0.3);
+    }
+    // a far-off glint: one soft high note, slow to arrive and slow to go
+    const NOTES = [1174.7, 1318.5, 1568, 1760, 2093];
+    every(b, 12, 26, (c) => {
+      const t = c.currentTime + 0.02;
+      const f = NOTES[Math.floor(Math.random() * NOTES.length)];
+      const p = c.createStereoPanner();
+      p.pan.value = Math.random() * 1.2 - 0.6;
+      p.connect(b.g);
+      for (const [m, lvl] of [
+        [1, 0.05],
+        [2, 0.012],
+      ]) {
+        const o = c.createOscillator();
+        o.frequency.value = f * m;
+        const g = gain(c, 0);
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(lvl, t + 0.6);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 4);
+        o.connect(g).connect(p);
+        o.start(t);
+        o.stop(t + 4.1);
+      }
+    });
+  },
+  work(c, b) {
+    // the low hush of a warm room, and a little air
+    loopOf(c, b).connect(filter(c, "lowpass", 240)).connect(gain(c, 0.9)).connect(b.g);
+    loopOf(c, b).connect(filter(c, "highpass", 3200)).connect(gain(c, 0.05)).connect(b.g);
+    // now and then the wood of the desk or a shelf settles
+    every(b, 18, 38, (c) => burst(c, b.g, { f: [320, 260], q: 4, dur: 0.35, lvl: 0.14, pan: Math.random() - 0.5 }));
+  },
+  about(c, b) {
+    // a small, close room
+    const lp = filter(c, "lowpass", 700);
+    loopOf(c, b).connect(lp).connect(gain(c, 0.45)).connect(b.g);
+    wobble(c, b, lp.frequency, 0.05, 120);
+    // a page settling somewhere on the desk
+    every(b, 16, 34, (c) => burst(c, b.g, { f: [1800, 3200], q: 0.9, dur: 0.5, lvl: 0.06, pan: Math.random() * 1.2 - 0.6 }));
+  },
+  contact(c, b) {
+    // a low warm roar…
+    const roar = gain(c, 0.7);
+    loopOf(c, b).connect(filter(c, "lowpass", 170)).connect(roar).connect(b.g);
+    wobble(c, b, roar.gain, 0.09, 0.2);
+    // …and a fire's crackle: sparse little snaps, never quite repeating (a 5 s loop)
+    const sr = c.sampleRate;
+    const buf = c.createBuffer(1, sr * 5, sr);
+    const d = buf.getChannelData(0);
+    for (let t = 0; t < 5; t += 0.01 + Math.random() * 0.09) {
+      const amp = Math.pow(Math.random(), 3) * (Math.random() < 0.08 ? 1 : 0.35);
+      const k0 = Math.floor(t * sr);
+      const len = 30 + Math.floor(Math.random() * 120);
+      for (let k = 0; k < len && k0 + k < d.length; k++) d[k0 + k] += amp * Math.exp(-k / (len / 4)) * (Math.random() * 2 - 1);
+    }
+    const s = c.createBufferSource();
+    s.buffer = buf;
+    s.loop = true;
+    s.start(c.currentTime, Math.random() * 4);
+    b.srcs.push(s);
+    s.connect(filter(c, "highpass", 500)).connect(filter(c, "lowpass", 3200)).connect(gain(c, 0.5)).connect(b.g);
+  },
+};
+
+function fadeBed(secs: number) {
+  if (!bed || !ctx) return;
+  const b = bed;
+  bed = null;
+  b.alive = false;
+  ramp(b.g.gain, 0, secs);
+  const t = ctx.currentTime + secs + 0.1;
+  for (const s of b.srcs)
+    try {
+      s.stop(t);
+    } catch {}
+  window.setTimeout(() => {
+    b.g.disconnect();
+    beds.delete(b);
+  }, (secs + 0.3) * 1000);
+}
+
+function playRoom() {
+  if (!soundOn()) return;
+  const c = audio();
+  if (!c || bed?.room === room) return;
+  fadeBed(AMB_XF);
+  if (room === "none") return;
+  const b: Bed = { room, g: c.createGain(), srcs: [], alive: true };
+  b.g.gain.value = 0;
+  b.g.connect(ambBus);
+  BUILD[room](c, b);
+  ramp(b.g.gain, 1, AMB_XF, c);
+  bed = b;
+  beds.add(b);
+  note("ambience:" + room);
+}
+
+/** Tell the sound which room you are in: its ambience crossfades in (if sound is on). */
+export function setRoom(r: Room) {
+  room = r;
+  if (ctx) playRoom(); // before the first gesture there is no sound yet: it starts with it
+}
+/** Start the current room's ambience (after the first gesture, with sound remembered on). */
+export function startAmbience() {
+  playRoom();
+}
+export function stopAmbience() {
+  fadeBed(1.2);
+}
+
+// ---------------------------------------------------------------- read-only state for the QA scripts
+function rms(a?: AnalyserNode) {
+  if (!a) return -Infinity;
+  const d = new Float32Array(a.fftSize);
+  a.getFloatTimeDomainData(d);
+  let s = 0;
+  for (const x of d) s += x * x;
+  return 10 * Math.log10(s / d.length + 1e-12);
+}
+if (typeof window !== "undefined")
+  (window as unknown as { __c2Sound: object }).__c2Sound = {
+    playing: () => playing,
+    state: () => ctx?.state ?? "none",
+    stepsReady: () => !!steps && cuts.length,
+    liveSteps: () => live.size,
+    /** passes of the track sounding now (2 only while one crossfades into the next) */
+    musicVoices: () => sounding.size,
+    musicLoaded: () => !!musicBuf,
+    room: () => room,
+    ambience: () => bed?.room ?? "none",
+    beds: () => beds.size,
+    volumes,
+    /** each bus's loudness right now, in dB (RMS over the last ~43 ms) */
+    levels: () => ({ music: rms(taps.music), fx: rms(taps.fx), amb: rms(taps.amb) }),
+    busGain: () => (ctx ? { music: musicBus.gain.value, fx: fx.gain.value, amb: ambBus.gain.value } : null),
+    log: [] as string[],
+  };
+function note(what: string) {
+  if (typeof window !== "undefined") (window as unknown as { __c2Sound: { log: string[] } }).__c2Sound.log.push(what);
 }

@@ -63,3 +63,101 @@
     justify-content: center;
   }
 }
+
+/* the toggle and its volume control, side by side; the levels open under them */
+.wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.levelsBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  min-height: 36px;
+  margin-left: -4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--graphite);
+  cursor: pointer;
+}
+.levelsBtn svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
+}
+.levelsBtn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.levelsBtn:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 31;
+  display: grid;
+  gap: 12px;
+  width: 220px;
+  padding: 14px 16px;
+  border: 1.4px solid var(--graphite);
+  border-radius: 6px 9px 7px 10px;
+  background: var(--paper);
+  box-shadow: 3px 4px 0 rgba(41, 40, 36, 0.12);
+  font-family: var(--font-grotesk), sans-serif;
+}
+.panel[hidden] {
+  display: none;
+}
+.level {
+  display: grid;
+  gap: 6px;
+}
+.levelName {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--graphite);
+}
+.level input {
+  width: 100%;
+  min-height: 24px;
+  margin: 0;
+  accent-color: var(--terracotta-ink);
+  cursor: pointer;
+}
+.level input:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+}
+.hint {
+  margin: 0;
+  font-family: var(--font-caveat), cursive;
+  font-size: 18px;
+  line-height: 1.1;
+  color: var(--terracotta-ink);
+}
+@media (pointer: coarse) {
+  .levelsBtn {
+    min-height: 44px;
+    width: 32px;
+  }
+}
+/* on a phone the toggle sits mid-bar: the panel pins to the screen's right edge instead */
+@media (max-width: 560px) {
+  .panel {
+    position: fixed;
+    top: 64px;
+    right: 12px;
+  }
+}

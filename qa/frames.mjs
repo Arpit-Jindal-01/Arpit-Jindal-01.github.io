@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.HOME + "/.npm/_npx/9833c18b2d85bc59/node_modules/playwright");
-const base = "http://localhost:3002";
+const base = process.env.URL ?? "http://localhost:3002";
 const out = fileURLToPath(new URL("./screens/", import.meta.url));
 const b = await chromium.launch({ channel: "chrome" });
 const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
