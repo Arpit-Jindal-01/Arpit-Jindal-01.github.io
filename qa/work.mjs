@@ -1,4 +1,4 @@
-// Work room checks: the inventor's studio (Project Engine, Blueprint Cabinet, Inspection Bench) and the case-study template.
+// Work room checks: the studio (Project Wall, workstation, desk card), and the case-study template.
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
@@ -13,149 +13,187 @@ const mk = async (vp, opts = {}) => {
   const ctx = await b.newContext({ viewport: vp, ...opts });
   await ctx.addInitScript(() => sessionStorage.setItem("c2-intro-seen", "1"));
   const p = await ctx.newPage();
-  // Next's dev-only hint when a lazily loaded image becomes the largest paint: living frames load their
-  // screens only once hovered or centred, on purpose, so a hovered screen can become the LCP
   p.on("console", (m) => ["error", "warning"].includes(m.type()) && !/Largest Contentful Paint|components\/image#loading/.test(m.text()) && errors.push(m.text()));
   p.on("pageerror", (e) => errors.push(String(e)));
   return p;
 };
 const slugs = ["trackza", "sangam", "rms", "wordoo", "prithvinet", "midnight-nft-auction", "timelock", "copilot-cli"];
+const main6 = ["wordoo", "sangam", "rms", "prithvinet", "timelock", "copilot-cli"];
+const archive = ["trackza", "midnight-nft-auction"];
+const state = (p) => p.evaluate(() => {
+  const w = document.querySelector("[data-wall]");
+  return {
+    sel: w.dataset.selected ?? null,
+    look: w.dataset.look,
+    page: document.querySelector("[data-frames]").dataset.page,
+    lit: [...document.querySelectorAll("[data-frame][data-active]")].map((f) => f.dataset.frame),
+    pressed: [...document.querySelectorAll("[data-frame][aria-pressed=true]")].map((f) => f.dataset.frame),
+    layers: [...document.querySelectorAll("[data-layer]")].map((l) => l.dataset.layer),
+    explore: document.querySelector("[data-explore]")?.getAttribute("href") ?? null,
+    name: document.querySelector("[data-info] h2")?.textContent ?? null,
+    head: getComputedStyle(document.querySelector("[data-wall] svg g[class*=head]")).rotate,
+  };
+});
+const onWall = (p) => p.locator("[data-frames] button[data-frame]").evaluateAll((l) => l.map((f) => f.dataset.frame));
+const pick = async (p, id) => {
+  if (!(await p.locator(`[data-frame="${id}"]`).count())) await p.locator(`[data-page-tab="${archive.includes(id) ? 1 : 0}"]`).click();
+  await p.locator(`[data-frame="${id}"]`).click();
+};
+const rect = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; };
 
-// desktop: three things, in order: the engine, the cabinet, the bench
+// ---------------------------------------------------------------- desktop: one studio
 let p = await mk({ width: 1440, height: 900 });
 await p.goto(base + "/work");
-await p.waitForTimeout(1500);
-const drawers = await p.locator("[data-cabinet] button[data-drawer]").count();
-ok(drawers === 8, "the cabinet files all 8 projects as drawers", String(drawers));
-const titles = await p.locator("[data-cabinet] [data-drawer]").allTextContents();
-ok(["Wordoo", "Sangam", "Copilot CLI", "PrithviNet", "TimeLock", "TrackZa", "RMS", "NFT Auction"].every((n) => titles.some((t) => t.includes(n))), "every drawer is labelled", titles.map((t) => t.slice(0, 18)).join(" | "));
-ok((await p.locator("[data-engine]").count()) === 1 && (await p.locator("[data-bench]").count()) === 1, "one engine and one inspection bench");
-const clutter = await p.evaluate(() => ({
-  machines: document.querySelectorAll("[data-machine-art], [data-machine], [data-note], [data-tag], [data-lever-button], [data-bay]").length,
-  index: document.querySelectorAll("ol[aria-label=Projects]").length,
-}));
-ok(clutter.machines === 0 && clutter.index === 0, "no machines, floor labels, callouts, lever or duplicate index", JSON.stringify(clutter));
+await p.waitForTimeout(1200);
+let frames = await onWall(p);
+ok(frames.join() === main6.join(), "the main wall hangs the six chosen projects, RMS among them, in order", frames.join(" "));
+const labels = await p.locator("[data-frames] [data-frame]").allTextContents();
+ok(["Wordoo", "Sangam", "RMS", "PrithviNet", "TimeLock", "Copilot CLI"].every((n, i) => labels[i].includes(n) && labels[i].includes("0" + (i + 1))), "every frame has its number and title", labels.map((t) => t.slice(0, 14)).join(" | "));
+ok(await p.evaluate(() => [...document.querySelectorAll("[data-frame]")].every((f) => f.querySelector("svg[data-symbol]") && document.getElementById(f.getAttribute("aria-describedby"))?.textContent.length > 10)), "each frame has its own drawing and a description for screen readers");
+const tabs = await p.locator("[data-page-tab]").allTextContents();
+ok(tabs.length === 2 && /Main wall/.test(tabs[0]) && /Archive/.test(tabs[1]) && (await p.locator("[data-page-tab='0']").getAttribute("aria-pressed")) === "true", "two pages: the main wall and an archive", tabs.join(" | "));
+await p.locator("[data-page-tab='1']").click();
+await p.waitForTimeout(200);
+frames = await onWall(p);
+const archLabels = await p.locator("[data-frames] [data-frame]").allTextContents();
+ok(frames.join() === archive.join() && /07/.test(archLabels[0]) && /TrackZa/.test(archLabels[0]) && /08/.test(archLabels[1]) && /NFT Auction/.test(archLabels[1]), "the archive holds TrackZa (07) and NFT Auction (08)", archLabels.join(" | "));
+ok((await p.locator("[data-frames] li[class*=empty]").count()) === 4, "the archive keeps the wall's 3×2 rhythm (empty hooks, never smaller frames)");
+await p.locator("[data-page-tab='0']").click();
+await p.waitForTimeout(200);
 ok((await p.locator("h1").count()) === 1, "one h1");
 ok((await p.locator("img[src*=staff], img[src*=salary]").count()) === 0, "no staff or salary images");
-const overflow = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-ok(overflow <= 0, "no sideways scroll on desktop", String(overflow));
-ok((await p.locator("[data-message]").textContent()).includes("Making them work is the interesting part."), "the handwritten message hangs over the engine");
-const read = await p.evaluate(() => [...document.querySelectorAll("[data-cabinet] [data-drawer]")].map((a) => {
-  const t = a.querySelector("[class*=title]");
-  return { fs: parseFloat(getComputedStyle(t).fontSize), cut: t.scrollWidth > t.clientWidth + 1 };
-}));
-ok(read.every((x) => x.fs >= 11 && !x.cut), "drawer labels are readable and not cut off at 1440", JSON.stringify(read[0]));
-await p.locator("[data-cabinet] [data-drawer=sangam]").hover();
-await p.waitForTimeout(700);
-const hov = await p.evaluate(() => {
-  const op = (sel) => [...document.querySelectorAll(sel)].map((e) => +getComputedStyle(e).opacity);
-  return { near: document.querySelector("[data-studio]").dataset.near, mine: op("[class*=drawerWash][data-for=sangam]")[0], others: Math.max(...op("[class*=drawerWash]:not([data-for=sangam])")), out: getComputedStyle(document.querySelector("[class*=drawerArt][data-for=sangam]")).transform };
+ok((await p.locator("[data-wall] svg g[class*=face], [data-wall] img[src*=portrait], [data-wall] image").count()) === 0, "the developer is a drawing seen from behind: no portrait, photo or traced face");
+ok((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, "no sideways scroll on desktop");
+const g0 = await p.evaluate(() => {
+  const rect = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; };
+  const f = [...document.querySelectorAll("[data-frame] [class*=canvas]")].map(rect);
+  const panel = rect(document.querySelector("[data-panel]"));
+  const screen = rect(document.querySelector("[data-screen]"));
+  return { rows: [f[0].t, f[3].t].every((t, k) => f.slice(k * 3, k * 3 + 3).every((r) => Math.abs(r.t - t) < 2)), same: f.every((r) => Math.abs(r.w - f[0].w) < 1.5 && Math.abs(r.h - f[0].h) < 1.5), inPanel: f.every((r) => r.l >= panel.l && r.r <= panel.r && r.b <= panel.b + 1), leftOfScreen: panel.r < screen.l, fw: Math.round(f[0].w), sw: Math.round(screen.w) };
 });
-ok(hov.near === "sangam" && hov.mine > 0.9 && hov.others === 0 && hov.out !== "none", "hover: only that drawer slides out and takes colour", JSON.stringify(hov));
-await p.mouse.move(20, 880);
-await p.waitForTimeout(600);
-ok((await p.evaluate(() => document.querySelector("[data-studio]").dataset.near)) === undefined, "leaving puts it back to graphite");
-const g1 = await p.evaluate(() => document.querySelector("[data-gear]").getAttribute("transform"));
-await p.waitForTimeout(600);
-ok(g1 !== (await p.evaluate(() => document.querySelector("[data-gear]").getAttribute("transform"))), "the engine's gear idles");
-await p.screenshot({ path: out + "s3-work-top.png" });
+ok(g0.rows && g0.same && g0.inPanel && g0.leftOfScreen, "three across, two down, equal frames, all inside the wall's panel, left of the monitor", JSON.stringify(g0));
+ok(g0.sw >= 380 && g0.sw >= g0.fw * 2.5, "the monitor is the biggest thing at the desk: its screen is many frames wide", JSON.stringify(g0));
+const idle = await state(p);
+ok(idle.sel === null && idle.look === "wall" && idle.head === "-5deg" && idle.layers.length === 0 && !idle.explore, "at rest: the screen is off and he glances back at the wall", JSON.stringify(idle));
+ok(/pick a project/i.test(await p.locator("[data-idle]").textContent()) && /Choose a project/i.test(await p.locator("[data-info]").textContent()), "the dark screen and the desk card both say to pick a project");
+ok((await p.locator("[class*=info]:not([data-info]), [class*=desc]").count()) === 0, "no floating description under the desk");
+await p.screenshot({ path: out + "w1-wall.png" });
 
-// keyboard: Tab to the first drawer, arrows move, Enter opens its blueprint on the bench, Esc puts it back
+// hover: warm colour, the drawing moves, the title steps forward, depth
+const before = await p.evaluate(() => { const f = document.querySelector("[data-frame=sangam]"); return { wash: +getComputedStyle(f.querySelector("[class*=wash]")).opacity }; });
+await p.locator("[data-frame=sangam]").hover();
+await p.waitForTimeout(150);
+const moving = await p.evaluate(() => getComputedStyle(document.querySelector("[data-frame=sangam] [data-move]")).animationName);
+await p.waitForTimeout(500);
+const hv = await p.evaluate(() => { const f = document.querySelector("[data-frame=sangam]"); const c = f.querySelector("[class*=canvas]"); return { wash: +getComputedStyle(f.querySelector("[class*=wash]")).opacity, col: getComputedStyle(f.querySelector("[class*=title]")).color, lift: getComputedStyle(c).translate }; });
+ok(hv.wash > before.wash && /142, 82, 56/.test(hv.col) && hv.lift !== "none" && hv.lift !== "0px" && moving !== "none", "hover: a warm wash, the drawing moves, the title turns terracotta, the frame lifts", JSON.stringify({ before, hv, moving }));
+ok((await state(p)).sel === null, "hovering alone chooses nothing");
+
+// click: the frame lights, he turns to the screen and types, the screen switches on, the card fills in
+await p.locator("[data-frame=rms]").click();
+await p.waitForTimeout(650);
+const typing = await p.evaluate(() => document.querySelector("[data-wall]").hasAttribute("data-typing"));
+await p.waitForTimeout(500);
+const t1 = await state(p);
+ok(t1.sel === "rms" && t1.lit.join() === "rms" && t1.pressed.join() === "rms" && t1.look === "screen" && t1.head === "3deg", "click: the RMS frame lights and he turns to the screen", JSON.stringify(t1));
+ok(typing, "…and types for a moment");
+const lit = await p.evaluate(() => getComputedStyle(document.querySelector("[data-frame=rms] [class*=canvas]")).boxShadow);
+ok(/142, 82, 56/.test(lit) && /232, 201, 155/.test(lit), "the chosen frame glows warm, with a terracotta moulding");
+const scr = await p.evaluate(() => { const s = document.querySelector("[data-screen]"); const im = s.querySelector("img"); return { on: s.hasAttribute("data-on"), src: im?.getAttribute("src"), loaded: im?.complete && im.naturalWidth > 0, label: s.getAttribute("aria-label") }; });
+ok(scr.on && scr.src?.startsWith("/projects/rms/") && !/staff|salary/.test(scr.src) && scr.loaded && /RMS|Restaurant/.test(scr.label), "the screen shows RMS's real interface", JSON.stringify(scr));
+const card = await p.evaluate(() => ({ text: document.querySelector("[data-info]").innerText, href: document.querySelector("[data-info] [data-explore]")?.getAttribute("href") }));
+ok(card.href === "/work/rms" && /Restaurant Management System/.test(card.text) && /EXPLORE PROJECT/i.test(card.text) && /CLIENT WORK/i.test(card.text), "the desk card: title, line, category and status, EXPLORE PROJECT to the case study", card.text.replace(/\s+/g, " ").slice(0, 160));
+const g1 = await p.evaluate(() => {
+  const rect = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+  const c = rect(document.querySelector("[data-info]")), s = rect(document.querySelector("[data-screen]")), pn = rect(document.querySelector("[data-panel]"));
+  const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+  return { cardScreen: hit(c, s), cardPanel: hit(c, pn), cardRight: c.l > s.l };
+});
+ok(!g1.cardScreen && !g1.cardPanel && g1.cardRight, "the card sits on the desk beside the monitor, covering neither the screen nor the wall", JSON.stringify(g1));
+await p.waitForTimeout(400);
+await p.screenshot({ path: out + "w2-rms.png" });
+await p.waitForTimeout(1200);
+ok(await p.evaluate(() => !document.querySelector("[data-wall]").hasAttribute("data-typing")), "after typing, his hands come to rest");
+
+// switching: the old frame goes back, the new one lights, the screen crossfades (old under new, then only new)
+await p.locator("[data-frame=copilot-cli]").click();
+await p.waitForTimeout(120);
+const mid = await state(p);
+ok(mid.layers.join() === "rms,copilot-cli" && mid.lit.join() === "copilot-cli", "switching: the new screen fades in over the old one; only the new frame is lit", JSON.stringify(mid));
+await p.waitForTimeout(800);
+const t2 = await state(p);
+ok(t2.layers.join() === "copilot-cli" && t2.explore === "/work/copilot-cli", "…then only the new screen is left", JSON.stringify(t2));
+const term = await p.evaluate(() => ({ term: !!document.querySelector("[data-screen] [class*=termBar]"), imgs: [...document.querySelectorAll("[data-screen] img")].map((i) => i.getAttribute("src")) }));
+ok(term.term && term.imgs.every((s) => s.startsWith("/projects/copilot/terminal")), "Copilot CLI is a terminal, with its real terminal screenshots", JSON.stringify(term));
+await p.screenshot({ path: out + "w3-copilot.png" });
+// an archived project: its tab, then its frame
+await pick(p, "trackza");
+await p.waitForTimeout(800);
+const ta = await state(p);
+const taScr = await p.evaluate(() => ({ src: document.querySelector("[data-screen] img")?.getAttribute("src"), addr: document.querySelector("[data-screen]").textContent }));
+ok(ta.sel === "trackza" && ta.page === "1" && taScr.src === "/projects/trackza/dashboard.webp" && taScr.addr.includes("trackza-demo.vercel.app"), "from the archive: TrackZa's real dashboard at its real address", JSON.stringify({ ta, taScr }));
+await p.locator("[data-page-tab='0']").click();
+await p.waitForTimeout(200);
+ok((await state(p)).sel === "trackza", "turning back to the main wall leaves TrackZa on the screen");
+// every project: the right kind of screen, from its own images only
+const kinds = {};
+for (const s of [...main6, ...archive]) {
+  await pick(p, s);
+  await p.waitForTimeout(650);
+  kinds[s] = await p.evaluate((s) => {
+    const sc = document.querySelector(`[data-layer="${s}"]`);
+    const imgs = [...sc.querySelectorAll("img")].map((i) => i.getAttribute("src"));
+    return { kind: sc.querySelector("[class*=phones]") ? "phones" : sc.querySelector("[class*=termBar]") ? "terminal" : sc.querySelector("[class*=appBar]") ? "app" : "placeholder", own: imgs.length > 0 && imgs.every((x) => !/staff|salary|logo|char\.|bg\./.test(x)), n: imgs.length };
+  }, s);
+}
+ok(kinds.wordoo.kind === "phones" && kinds.sangam.kind === "phones" && kinds["copilot-cli"].kind === "terminal" && ["trackza", "rms", "prithvinet", "timelock", "midnight-nft-auction"].every((s) => kinds[s].kind === "app") && Object.values(kinds).every((k) => k.own), "every project shows its own real screens (phones, terminal or app window), no logos or artwork", JSON.stringify(kinds));
+// rapid clicks: the last one wins, nothing piles up
+await p.locator("[data-page-tab='0']").click();
+for (const d of ["rms", "wordoo", "sangam", "timelock"]) {
+  await p.locator(`[data-frame="${d}"]`).click();
+  await p.waitForTimeout(70);
+}
+const rapid = await state(p);
+await p.waitForTimeout(800);
+const settled = await state(p);
+ok(rapid.layers.length <= 2 && settled.layers.join() === "timelock" && settled.lit.join() === "timelock" && settled.name === "TimeLock Predictions", "rapid clicks: at most two screens at once, the last choice wins", JSON.stringify({ rapid: rapid.layers, settled: settled.layers }));
+await p.locator("[data-frame=timelock]").click();
+await p.waitForTimeout(200);
+ok((await state(p)).layers.join() === "timelock", "clicking the lit frame again changes nothing");
+// keyboard: Tab reaches the first frame; arrows move in the grid; Enter chooses; Esc switches the screen off
 await p.goto(base + "/work");
 await p.waitForTimeout(800);
 let reached = false;
-for (let k = 0; k < 15 && !reached; k++) {
+for (let k = 0; k < 24 && !reached; k++) {
   await p.keyboard.press("Tab");
-  reached = await p.evaluate(() => document.activeElement?.dataset.drawer === "wordoo");
+  reached = await p.evaluate(() => document.activeElement?.dataset.frame === "wordoo");
 }
-ok(reached, "keyboard reaches the first drawer (01 · Wordoo)");
-ok(await p.evaluate(() => document.querySelector("[data-studio]").dataset.near === "wordoo" && getComputedStyle(document.activeElement).outlineStyle !== "none"), "keyboard focus is visible and colours the drawer");
+ok(reached, "keyboard reaches the first frame (01 · Wordoo)");
+const fv = await p.evaluate(() => getComputedStyle(document.activeElement.querySelector("[class*=canvas]")).outlineStyle);
+ok(fv !== "none", "keyboard focus is visible", fv);
+await p.keyboard.press("ArrowRight");
+await p.keyboard.press("ArrowRight");
+ok(await p.evaluate(() => document.activeElement?.dataset.frame === "rms"), "→ moves along the row");
 await p.keyboard.press("ArrowDown");
-await p.keyboard.press("ArrowDown");
-ok(await p.evaluate(() => document.activeElement?.dataset.drawer === "copilot-cli"), "↓ moves between drawers");
-await p.keyboard.press("End");
-ok(await p.evaluate(() => document.activeElement?.dataset.drawer === "midnight-nft-auction"), "End jumps to the last drawer");
-const phaseOf = () => p.evaluate(() => document.querySelector("[data-studio]").dataset.phase);
-const presented = () => p.waitForSelector("[data-studio][data-phase=project-presented]", { timeout: 6000 });
+ok(await p.evaluate(() => document.activeElement?.dataset.frame === "copilot-cli"), "↓ moves down a row");
 await p.keyboard.press("Home");
+ok(await p.evaluate(() => document.activeElement?.dataset.frame === "wordoo"), "Home jumps to the first frame");
+await p.keyboard.press("End");
+ok(await p.evaluate(() => document.activeElement?.dataset.frame === "copilot-cli"), "End jumps to the last frame");
 await p.keyboard.press("Enter");
-// the transfer: the engine wakes, a token rides the pipe into the drawer, the drawer opens
-const seen = new Set();
-const tokenAt = [];
-for (let k = 0; k < 40; k++) {
-  const st = await p.evaluate(() => {
-    const s = document.querySelector("[data-studio]");
-    const t = document.querySelector("[data-token]");
-    const m = t && getComputedStyle(t).opacity > 0.5 ? t.getBoundingClientRect() : null;
-    return { phase: s.dataset.phase, busy: s.hasAttribute("data-busy"), skip: !!document.querySelector("[data-skip]"), tok: m && [Math.round(m.x + m.width / 2), Math.round(m.y + m.height / 2)], token: t?.dataset.token };
-  });
-  seen.add(st.phase);
-  if (st.tok) tokenAt.push(st.tok);
-  if (st.phase === "project-presented") break;
-  await p.waitForTimeout(90);
-}
-ok(["drawer-selected", "machine-activating", "project-transferring", "drawer-receiving", "project-presented"].every((x) => seen.has(x)), "selecting a drawer runs every stage of the transfer", [...seen].join(" → "));
-const xs = tokenAt.map((q) => q[0]), ys = tokenAt.map((q) => q[1]);
-ok(tokenAt.length >= 4 && Math.max(...ys) - Math.min(...ys) < 140 && Math.max(...xs) - Math.min(...xs) > 120, "the Wordoo token travels along the pipe from the engine to its drawer", JSON.stringify(tokenAt.slice(0, 3)) + "…" + JSON.stringify(tokenAt.at(-1)));
-await p.waitForTimeout(1300);
-const sh = await p.evaluate(() => {
-  const sheet = document.querySelector("[data-sheet]");
-  const s = document.querySelector("[data-studio]");
-  return { url: location.pathname, shown: !sheet.hidden, title: sheet.querySelector("h2")?.textContent, focus: document.activeElement?.hasAttribute("data-sheet-title"), expanded: document.querySelector("[data-cabinet] [data-drawer=wordoo]").getAttribute("aria-expanded"), mini: !!sheet.querySelector("[data-machine-art=language]"), go: sheet.querySelector("[data-open-notebook]")?.getAttribute("href"), lit: s.hasAttribute("data-lit"), open: document.querySelector("[data-cabinet] [data-drawer=wordoo]").hasAttribute("data-open") };
-});
-ok(sh.url === "/work" && sh.shown && sh.title === "Wordoo" && sh.focus && sh.expanded === "true" && sh.mini && sh.go === "/work/wordoo" && sh.open, "the drawer opens and the Wordoo blueprint lies on the bench, focused, with its drawing and the way into its notebook", JSON.stringify(sh));
-ok(sh.lit, "the spotlight is on over the bench");
+await p.waitForTimeout(700);
+const kb = await state(p);
+ok(kb.sel === "copilot-cli" && kb.explore === "/work/copilot-cli" && (await p.locator("[data-info]").getAttribute("aria-live")) === "polite", "Enter puts the project on the screen, announced politely", JSON.stringify(kb));
 await p.keyboard.press("Escape");
-await p.waitForTimeout(300);
-ok(await p.evaluate(() => document.querySelector("[data-sheet]").hidden && document.activeElement?.dataset.drawer === "wordoo" && !document.querySelector("[data-studio]").hasAttribute("data-lit")), "Esc puts it back, the lamp goes off, focus returns to the drawer");
-// after the first one, a second selection is quicker; clicking the same drawer again skips to the end
-await p.locator("[data-cabinet] [data-drawer=timelock]").click();
-await p.waitForTimeout(250);
-await p.locator("[data-cabinet] [data-drawer=timelock]").click();
-await p.waitForTimeout(150);
-ok((await phaseOf()) === "project-presented" && (await p.locator("[data-sheet] h2").textContent()) === "TimeLock Predictions", "clicking the same drawer again skips straight to the bench");
-// rapid clicks: only the last one is made, nothing overlaps
-for (const d of ["rms", "trackza", "sangam"]) {
-  await p.locator(`[data-cabinet] [data-drawer=${d}]`).click();
-  await p.waitForTimeout(120);
-}
-const mid = await p.evaluate(() => ({ tokens: document.querySelectorAll("[data-token]").length, sel: document.querySelectorAll("[data-cabinet] [data-sel]").length, which: document.querySelector("[data-token]")?.dataset.token }));
-await presented();
-await p.waitForTimeout(900);
-ok(mid.tokens === 1 && mid.sel === 1 && mid.which === "sangam" && (await p.locator("[data-sheet] h2").textContent()) === "Sangam" && (await p.locator("[data-cabinet] [aria-expanded=true]").count()) === 1, "rapid clicks: one token, one drawer, the last choice wins", JSON.stringify(mid));
-const vis = await p.evaluate(() => { const s = document.querySelector("[data-sheet]").getBoundingClientRect(); const a = document.querySelector("[data-open-notebook]").getBoundingClientRect(); return a.bottom <= s.bottom + 1 && a.top >= s.top; });
-ok(vis, "the blueprint's actions sit inside the sheet");
-await p.screenshot({ path: out + "s4-blueprint.png" });
-// the Skip button, and Esc mid-transfer
-await p.locator("[data-cabinet] [data-drawer=prithvinet]").click();
-await p.waitForTimeout(200);
-await p.locator("[data-skip]").click();
-await p.waitForTimeout(150);
-ok((await phaseOf()) === "project-presented" && (await p.locator("[data-sheet] h2").textContent()) === "PrithviNet", "Skip jumps to the project on the bench");
-await p.locator("[data-cabinet] [data-drawer=rms]").click();
-await p.waitForTimeout(400);
-await p.keyboard.press("Escape");
-await p.waitForTimeout(300);
-ok(await p.evaluate(() => document.querySelector("[data-studio]").dataset.phase === "idle" && document.querySelector("[data-sheet]").hidden && getComputedStyle(document.querySelector("svg g[class*=token]")).opacity === "0"), "Esc during a transfer cancels it cleanly");
-await p.locator("[data-put-back]").count().then((n) => n === 0) || (await p.locator("[data-put-back]").click());
-await p.locator("[data-cabinet] [data-drawer=wordoo]").click();
-await presented();
-await p.waitForTimeout(800);
-await p.locator("[data-put-back]").click();
-await p.waitForTimeout(300);
-ok(await p.evaluate(() => document.querySelector("[data-sheet]").hidden), "Put it back closes the blueprint");
-await p.locator("[data-cabinet] [data-drawer=wordoo]").click();
-await presented();
-await p.waitForTimeout(800);
-await p.locator("[data-open-notebook]").click();
-await p.waitForURL(base + "/work/wordoo");
-ok(true, "Open the notebook goes to Wordoo's case study");
-await p.goBack();
-await p.waitForURL(base + "/work");
-await p.waitForTimeout(900);
-ok(await p.evaluate(() => document.activeElement?.dataset.drawer === "wordoo" && document.querySelector("[data-studio]").dataset.near === "wordoo"), "Back: you are at the Wordoo drawer again");
-const restored = await p.evaluate(() => ({ phase: document.querySelector("[data-studio]").dataset.phase, title: document.querySelector("[data-sheet] h2")?.textContent, lit: document.querySelector("[data-studio]").hasAttribute("data-lit") }));
-ok(restored.phase === "project-presented" && restored.title === "Wordoo" && restored.lit, "Back: the workshop is as you left it (Wordoo on the bench, lamp on)", JSON.stringify(restored));
+await p.waitForTimeout(500);
+const offS = await state(p);
+ok(offS.sel === null && offS.look === "wall" && offS.layers.length === 0 && (await p.evaluate(() => document.activeElement?.dataset.frame)) === "copilot-cli", "Esc switches the screen off; he looks back at the wall; focus stays on the frame", JSON.stringify(offS));
+// EXPLORE PROJECT opens the case study
+await p.locator("[data-frame=wordoo]").click();
+await p.waitForTimeout(600);
+await p.locator("[data-explore]").click();
+await p.waitForURL(base + "/work/wordoo", { timeout: 6000 });
+ok(true, "EXPLORE PROJECT opens Wordoo's case study");
 
 // every case study renders, with one h1 and no broken images
 for (const s of slugs) {
@@ -179,7 +217,7 @@ await p.screenshot({ path: out + "p5-case-full.png", fullPage: true });
 await p.goto(base + "/work/rms");
 await p.waitForTimeout(800);
 await p.screenshot({ path: out + "p5-case-rms.png", fullPage: true });
-ok((await p.locator("a[href*=github]").count()) === 0, "RMS: no code link (client work)");
+ok((await p.locator("main a[href*=github]").count()) === 0, "RMS: no code link (client work)");
 // screen viewer
 await p.locator("button[aria-label^='Open full size']").first().click();
 await p.waitForTimeout(400);
@@ -242,105 +280,141 @@ await p.waitForURL(base + "/work");
 await p.waitForTimeout(1500);
 ok((await p.evaluate(() => getComputedStyle(document.getElementById("door-veil")).opacity)) === "0", "door → Work room, veil lifted");
 
-// the incubator: steam on the engine, a tag, a note, and the way to the Contact room
+// currently cooking: a note pinned above the desk, its three lines, and the way to the Contact room
 p = await mk({ width: 1440, height: 900 });
 await p.goto(base + "/work");
-await p.waitForTimeout(1500);
-const inc = await p.evaluate(() => ({ tag: document.querySelector("[data-studio] > div [data-incubator-tag]")?.textContent, wisps: document.querySelectorAll("[data-pot] path[class*=wisp]").length, archive: [...document.querySelectorAll("[data-cabinet] [data-drawer]")].some((d) => /brewing|making/i.test(d.textContent)) }));
-ok(/In the making/i.test(inc.tag) && /Something interesting is brewing/.test(inc.tag) && inc.wisps === 3 && !inc.archive, "the pot steams; its tag says something is brewing (nothing invented); nothing in the making is in the archive", JSON.stringify(inc));
-await p.locator("[data-cabinet] [data-drawer=sangam]").click();
-await presented();
-await p.waitForTimeout(400);
-await p.locator("[data-studio] > div [data-incubator-tag]").click();
-await p.waitForTimeout(2600);
-const note = await p.evaluate(() => ({ text: document.querySelector("[data-note-desk]")?.textContent, focus: document.activeElement?.hasAttribute("data-note-title"), sheet: document.querySelector("[data-sheet] h2")?.textContent, cooking: document.querySelector("[data-studio]").hasAttribute("data-cooking") }));
-ok(note.cooking && /Something new is taking shape\./.test(note.text) && /Maybe the next project could be yours\./.test(note.text) && /build something together/i.test(note.text) && /Start a conversation/i.test(note.text) && note.focus, "the note unfolds with its three lines and Start a conversation, focused", JSON.stringify(note).slice(0, 200));
-ok(note.sheet === "Sangam", "opening the incubator leaves the project on the bench");
-await p.screenshot({ path: out + "u6-incubator.png" });
-await p.keyboard.press("Escape");
-await p.waitForTimeout(300);
-ok(await p.evaluate(() => !document.querySelector("[data-note-desk]") && document.activeElement?.hasAttribute("data-incubator-tag") && document.querySelector("[data-sheet] h2")?.textContent === "Sangam"), "Esc folds the note away (the project stays), focus back on the tag");
-await p.locator("[data-cabinet] [data-drawer=rms]").click();
-await p.waitForTimeout(300);
-await p.locator("[data-pot-hit]").click();
-await p.waitForTimeout(300);
-ok(await p.evaluate(() => document.querySelector("[data-studio]").dataset.phase === "idle" && !!document.querySelector("[data-note-desk]") && getComputedStyle(document.querySelector("svg g[class*=token]")).opacity === "0"), "opening the incubator mid-transfer stops the transfer cleanly");
-await p.waitForTimeout(2400);
-await p.locator("[data-note-desk] [data-start-conversation]").click();
-await p.waitForURL(base + "/contact", { timeout: 6000 });
-await p.waitForTimeout(1500);
-ok((await p.evaluate(() => getComputedStyle(document.getElementById("door-veil")).opacity)) === "0", "Start a conversation turns the page into the Contact room");
-await p.waitForSelector("[data-room4][data-in]", { timeout: 12000, state: "attached" });
 await p.waitForTimeout(1200);
-const f4 = await p.evaluate(() => ({ label: document.querySelector("[data-paper]")?.textContent, note: document.querySelector("[data-invite-note]")?.textContent, focus: document.activeElement?.hasAttribute("data-paper") }));
-ok(f4.label === "pick up the paper to contact me" && /pick up the paper to contact me/.test(f4.note ?? "") && f4.focus, "…and the elevator rides to floor 04, where the paper says pick it up to contact me (focused)", JSON.stringify(f4));
+const tag = p.locator("[data-cooking-tag]");
+ok(/currently cooking/i.test(await tag.textContent()) && (await tag.getAttribute("aria-expanded")) === "false", "a 'currently cooking' note is pinned above the desk");
+await p.locator("[data-frame=sangam]").click();
+await p.waitForTimeout(700);
+await tag.click();
+await p.waitForTimeout(500);
+const note = await p.evaluate(() => ({ text: document.querySelector("[data-cooking]")?.textContent, focus: document.activeElement?.hasAttribute("data-cook-title"), exp: document.querySelector("[data-cooking-tag]").getAttribute("aria-expanded"), screen: document.querySelector("[data-wall]").dataset.selected, href: document.querySelector("[data-cook-contact]")?.getAttribute("href") }));
+ok(/Something new is taking shape\./.test(note.text) && /Maybe the next project could be yours\./.test(note.text) && /LET.S BUILD SOMETHING TOGETHER\./.test(note.text) && note.href === "/contact" && note.focus && note.exp === "true", "it opens with its three lines and a button to /contact, focused", JSON.stringify(note).slice(0, 220));
+ok(note.screen === "sangam", "opening it leaves the project on the screen");
+await p.screenshot({ path: out + "w4-cooking.png" });
+await p.keyboard.press("Escape");
+await p.waitForTimeout(250);
+ok(await p.evaluate(() => !document.querySelector("[data-cooking]") && document.activeElement?.hasAttribute("data-cooking-tag") && document.querySelector("[data-wall]").dataset.selected === "sangam"), "Esc folds it away (the project stays), focus back on the note");
+await tag.click();
+await p.waitForTimeout(400);
+await p.locator("[data-cook-contact]").click();
+await p.waitForURL(base + "/contact", { timeout: 6000 });
+ok(true, "Start a conversation goes to the Contact room");
 
-// a notebook's way back goes to the workshop, with that project back on the bench
+// a case study's way back goes to the Work room, with that project on the screen
 await p.goto(base + "/work/timelock");
 await p.waitForTimeout(800);
-ok((await p.locator("header [data-back-workshop]").count()) === 1 && (await p.locator("header a", { hasText: "Back to corridor" }).count()) === 0, "in a notebook, the header says Back to workshop");
+ok((await p.locator("header [data-back-workshop]").count()) === 1, "in a case study, the header leads back to the Work room");
 await p.locator("header [data-back-workshop]").click();
 await p.waitForURL(base + "/work");
 await p.waitForTimeout(1000);
-ok(await p.evaluate(() => document.querySelector("[data-sheet] h2")?.textContent === "TimeLock Predictions" && document.activeElement?.dataset.drawer === "timelock"), "Back to workshop: TimeLock is on the bench, focus on its drawer");
-
-// phone: the engine in close-up, then the cabinet as a stack of drawers
-p = await mk({ width: 390, height: 844 }, { isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
-await p.goto(base + "/work");
-await p.waitForTimeout(1500);
-ok((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, "mobile: no sideways scroll in the studio");
-const mob = await p.evaluate(() => {
-  const banner = document.querySelector("[data-message]").getBoundingClientRect();
-  const stage = document.querySelector("[data-studio] svg").parentElement.getBoundingClientRect();
-  const list = [...document.querySelectorAll("[data-phone-cabinet] button[data-drawer]")];
-  return { above: banner.bottom <= stage.top + 1, n: list.length, minH: Math.min(...list.map((a) => a.getBoundingClientRect().height)), hallDrawers: document.querySelector("[data-cabinet] button").checkVisibility() };
-});
-ok(mob.above && mob.n === 8 && mob.minH >= 44 && !mob.hallDrawers, "phone: message, engine close-up, then 8 big tap targets in the cabinet panel", JSON.stringify(mob));
-await p.screenshot({ path: out + "s3-m-work-full.png", fullPage: true });
-await p.locator("[data-phone-cabinet] [data-drawer=timelock]").tap();
-await p.waitForTimeout(250);
-const phSeq = await p.evaluate(() => document.querySelector("[data-studio]").dataset.phase);
-await p.waitForSelector("[data-studio][data-phase=project-presented]", { timeout: 5000 });
-await p.waitForTimeout(500);
-ok(phSeq !== "project-presented" && phSeq !== "idle", "phone: a tap runs the short transfer first", phSeq);
-const ph = await p.evaluate(() => {
-  const d = document.querySelector("#st-ph-timelock");
-  const go = d.querySelector("[data-open-notebook]");
-  return { open: !d.hidden, exp: document.querySelector("[data-phone-cabinet] [data-drawer=timelock]").getAttribute("aria-expanded"), title: d.querySelector("h2")?.textContent, goH: go?.getBoundingClientRect().height };
-});
-ok(ph.open && ph.exp === "true" && ph.title === "TimeLock Predictions" && ph.goH >= 44, "phone: tapping a drawer opens its blueprint in place, with a big Open the notebook button", JSON.stringify(ph));
-await p.locator("#st-ph-timelock [data-open-notebook]").tap();
-await p.waitForURL(base + "/work/timelock", { timeout: 5000 });
-ok(true, "phone: Open the notebook opens the project");
-const hb = await p.locator("header [data-back-workshop]").boundingBox();
-ok(hb && hb.height <= 48, "phone: the notebook's Back to workshop fits on one line", JSON.stringify(hb));
-await p.goto(base + "/work");
-await p.waitForTimeout(1200);
-await p.locator("[data-phone-incubator] [data-incubator-tag]").tap();
-await p.waitForTimeout(2400);
-const pn = await p.locator("[data-note-phone] [data-start-conversation]").boundingBox();
-ok(pn && pn.height >= 44, "phone: the incubator opens in place with a big Start a conversation button", JSON.stringify(pn));
+const back = await state(p);
+ok(back.sel === "timelock" && back.layers.join() === "timelock" && back.look === "screen" && (await p.evaluate(() => document.activeElement?.dataset.frame)) === "timelock", "back from TimeLock: it is on the screen again, its frame focused", JSON.stringify(back));
+// …and from an archived project, the archive page opens with it
 await p.goto(base + "/work/trackza");
 await p.waitForTimeout(800);
-ok((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, "mobile: no sideways scroll in a case study");
+await p.locator("header [data-back-workshop]").click();
+await p.waitForURL(base + "/work");
+await p.waitForTimeout(1000);
+const backA = await state(p);
+ok(backA.sel === "trackza" && backA.page === "1" && (await p.evaluate(() => document.activeElement?.dataset.frame)) === "trackza", "back from TrackZa: the archive page is open, TrackZa on the screen and focused", JSON.stringify(backA));
 
-// reduced motion
+// normal desktops: the whole studio is on the first screen, nothing overlaps
+for (const [w, h] of [[1024, 768], [1280, 800], [1440, 900], [2560, 1440]]) {
+  p = await mk({ width: w, height: h });
+  await p.goto(base + "/work");
+  await p.waitForTimeout(800);
+  await p.locator("[data-frame=prithvinet]").click();
+  await p.waitForTimeout(900);
+  const g = await p.evaluate(() => {
+    const rect = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width }; };
+    const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+    const s = rect(document.querySelector("[data-screen]")), c = rect(document.querySelector("[data-info]")), pn = rect(document.querySelector("[data-panel]")), tag = rect(document.querySelector("[data-cooking-tag]"));
+    const f = [...document.querySelectorAll("[data-frame] [class*=canvas]")].map(rect);
+    const h1 = rect(document.querySelector("h1"));
+    return { over: document.documentElement.scrollWidth - innerWidth, sw: Math.round(s.w), fw: Math.round(Math.min(...f.map((r) => r.w))), fits: Math.max(s.b, c.b, pn.b) <= innerHeight + 1, overlap: hit(c, s) || hit(c, pn) || hit(pn, s) || hit(tag, s) || hit(tag, pn), headClear: h1.b < pn.t };
+  });
+  ok(g.over <= 0 && g.fits && !g.overlap && g.headClear && g.sw >= (w >= 1280 ? 330 : 280) && g.fw >= 90, `${w}×${h}: the wall, the monitor and the card all on the first screen, nothing overlapping`, JSON.stringify(g));
+  await p.screenshot({ path: out + `w5-${w}.png` });
+}
+
+// tablet: over his shoulder at the monitor, then the card, then the wall three across
+p = await mk({ width: 768, height: 1024 }, { isMobile: true, hasTouch: true });
+await p.goto(base + "/work");
+await p.waitForTimeout(1000);
+await p.locator("[data-frame=sangam]").tap();
+await p.waitForTimeout(1200);
+const tab = await p.evaluate(() => {
+  const r = (q) => document.querySelector(q).getBoundingClientRect();
+  const f = [...document.querySelectorAll("[data-frame]")].map((e) => e.getBoundingClientRect());
+  return { order: r("[data-screen]").bottom <= r("[data-info]").top && r("[data-info]").bottom <= r("[data-panel]").top, perRow: f.filter((x) => Math.abs(x.top - f[0].top) < 2).length, over: document.documentElement.scrollWidth - innerWidth, sw: Math.round(r("[data-screen]").width) };
+});
+ok(tab.order && tab.perRow === 3 && tab.over <= 0 && tab.sw >= 400, "tablet: the monitor, then the card, then the wall three across", JSON.stringify(tab));
+await p.screenshot({ path: out + "w6-tablet.png", fullPage: true });
+
+// phone: a separate portrait composition: over his shoulder, the card, the wall two across
+p = await mk({ width: 375, height: 812 }, { isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+await p.goto(base + "/work");
+await p.waitForTimeout(1200);
+ok((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, "phone: no sideways scroll");
+const mob = await p.evaluate(() => {
+  const f = [...document.querySelectorAll("[data-frame]")].map((e) => e.getBoundingClientRect());
+  const s = document.querySelector("[data-screen]").getBoundingClientRect();
+  const tag = document.querySelector("[data-cooking-tag]").getBoundingClientRect();
+  const box = document.querySelector("[data-workstation] > div").getBoundingClientRect();
+  const tabs = [...document.querySelectorAll("[data-page-tab]")].map((t) => t.getBoundingClientRect().height);
+  return { perRow: f.filter((r) => Math.abs(r.top - f[0].top) < 2).length, minW: Math.round(Math.min(...f.map((r) => r.width))), minH: Math.round(Math.min(...f.map((r) => r.height))), sw: Math.round(s.width), tagIn: tag.bottom <= box.bottom + 1 && tag.right <= box.right + 1 && tag.left >= box.left - 1, tagH: Math.round(tag.height), cardHidden: getComputedStyle(document.querySelector("[data-info]")).display === "none", tabH: Math.min(...tabs) };
+});
+ok(mob.perRow === 2 && mob.minW >= 140 && mob.minH >= 130 && mob.tabH >= 32, "phone: the wall two across with big frames and tabs", JSON.stringify(mob));
+ok(mob.sw >= 200 && mob.tagIn && mob.tagH >= 26 && mob.cardHidden, "phone: the screen is readable, the cooking note fits, no empty card before a choice", JSON.stringify(mob));
+await p.screenshot({ path: out + "w7-m-wall.png", fullPage: true });
+await p.locator("[data-frame=rms]").tap();
+await p.waitForTimeout(1400);
+const ph = await p.evaluate(() => {
+  const s = document.querySelector("[data-screen]").getBoundingClientRect();
+  const hd = document.querySelector("header").getBoundingClientRect();
+  const ex = document.querySelector("[data-explore]").getBoundingClientRect();
+  return { sel: document.querySelector("[data-wall]").dataset.selected, inView: s.top >= hd.bottom - 2 && s.bottom <= innerHeight, exH: Math.round(ex.height), exIn: ex.bottom <= innerHeight, cardAfter: ex.top > s.bottom };
+});
+ok(ph.sel === "rms" && ph.inView && ph.exH >= 44 && ph.exIn && ph.cardAfter, "phone: tapping a frame brings the screen into view below the header, the card and EXPLORE PROJECT right under it", JSON.stringify(ph));
+await p.screenshot({ path: out + "w8-m-rms.png" });
+await p.locator("[data-page-tab='1']").tap();
+await p.waitForTimeout(300);
+ok((await onWall(p)).join() === archive.join(), "phone: the archive tab works");
+await p.locator("[data-explore]").tap();
+await p.waitForURL(base + "/work/rms", { timeout: 6000 });
+ok(true, "phone: EXPLORE PROJECT opens the case study");
+const hb = await p.locator("header [data-back-workshop]").boundingBox();
+ok(hb && hb.height <= 48, "phone: the case study's way back fits on one line", JSON.stringify(hb));
+ok((await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, "phone: no sideways scroll in a case study");
+await p.goto(base + "/work");
+await p.waitForTimeout(900);
+await p.locator("[data-cooking-tag]").tap();
+await p.waitForTimeout(500);
+const pn = await p.evaluate(() => { const r = document.querySelector("[data-cook-contact]").getBoundingClientRect(); return { h: Math.round(r.height), inX: r.left >= 0 && r.right <= innerWidth }; });
+ok(pn.h >= 44 && pn.inX, "phone: the cooking note opens in place with a big Start a conversation button", JSON.stringify(pn));
+
+// reduced motion: no animation, just the end states
 p = await mk({ width: 1280, height: 800 }, { reducedMotion: "reduce" });
 await p.goto(base + "/work");
-await p.waitForTimeout(300);
+await p.waitForTimeout(600);
+await p.locator("[data-frame=prithvinet]").hover();
+const rmHover = await p.evaluate(() => getComputedStyle(document.querySelector("[data-frame=prithvinet] [data-move]")).animationName);
+await p.locator("[data-frame=prithvinet]").click();
+await p.waitForTimeout(60);
 const rm = await p.evaluate(() => ({
-  line: getComputedStyle(document.querySelector("[data-engine] path")).animationName,
-  cam: getComputedStyle(document.querySelector("[data-studio]").firstElementChild).animationName,
-  gear: document.querySelector("[data-gear]").getAttribute("transform"),
+  head: getComputedStyle(document.querySelector("[data-wall] svg g[class*=head]")).rotate,
+  typing: document.querySelector("[data-wall]").hasAttribute("data-typing"),
+  flash: !!document.querySelector("[data-screen] [class*=flash]") && getComputedStyle(document.querySelector("[data-screen] [class*=flash]")).display !== "none",
+  layer: getComputedStyle(document.querySelector("[data-layer]")).opacity,
 }));
-ok(rm.line === "none" && rm.cam === "none", "reduced motion: no drawing-in and no camera move", JSON.stringify(rm));
-await p.waitForTimeout(700);
-ok((await p.evaluate(() => document.querySelector("[data-gear]").getAttribute("transform"))) === rm.gear, "reduced motion: the gear stands still");
-await p.locator("[data-cabinet] [data-drawer=prithvinet]").click();
-await p.waitForTimeout(150);
-ok((await p.evaluate(() => document.querySelector("[data-studio]").dataset.phase)) === "project-presented" && (await p.evaluate(() => getComputedStyle(document.querySelector("[data-token]")).opacity)) === "0", "reduced motion: no transfer, the project is presented at once");
-const rmo = await p.evaluate(() => ({ shown: !document.querySelector("[data-sheet]").hidden, t: getComputedStyle(document.querySelector("[data-sheet]")).transform }));
-ok(rmo.shown, "reduced motion: the blueprint simply appears on the bench", JSON.stringify(rmo));
+await p.waitForTimeout(400);
+const rmLater = await p.evaluate(() => document.querySelector("[data-wall]").hasAttribute("data-typing"));
+ok(rmHover === "none", "reduced motion: the frame's drawing does not move", rmHover);
+ok(rm.head === "3deg" && !rm.flash && rm.layer === "1" && !rm.typing && !rmLater, "reduced motion: he is at the screen and the project is on it at once; no typing, no flash", JSON.stringify({ rm, rmLater }));
+await p.screenshot({ path: out + "w9-reduced.png" });
 
 console.log(errors.length ? "console:\n" + [...new Set(errors)].join("\n") : "no console errors or warnings");
 await b.close();
