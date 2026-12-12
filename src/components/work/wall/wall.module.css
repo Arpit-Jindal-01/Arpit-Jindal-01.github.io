@@ -1,0 +1,1031 @@
+/* THE WORK ROOM: one illustrated developer's studio. Graphite on warm paper; terracotta and sun
+   only where something is chosen. No SVG filters or masks, so lite mode looks the same. */
+
+/* the room's heading, compact on this page so the whole studio fits the first screen */
+main:has(> .wall) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: clamp(20px, 3vw, 44px);
+  align-items: end;
+  padding-top: clamp(96px, 13vh, 118px);
+}
+main:has(> .wall) > * {
+  grid-column: 1 / -1;
+}
+main:has(> .wall) > h1 {
+  grid-column: 1;
+  grid-row: 2 / span 2;
+  font-size: clamp(44px, 5.4vw, 72px);
+}
+main:has(> .wall) > p:nth-of-type(2),
+main:has(> .wall) > p:nth-of-type(3) {
+  grid-column: 2;
+  margin: 0;
+}
+main:has(> .wall) > p:nth-of-type(2) {
+  grid-row: 2;
+  font-size: clamp(20px, 2vw, 26px);
+}
+main:has(> .wall) > p:nth-of-type(3) {
+  grid-row: 3;
+  max-width: 60ch;
+  padding-bottom: 6px;
+  font-size: 15px;
+}
+
+.wall {
+  --warm: #b7785b;
+  --sun: #e8c99b;
+  --glass: #2f2d29;
+  --w: min(1320px, 100vw - 56px, (100svh - 250px) * 2);
+  position: relative;
+  width: max(var(--w), 940px);
+  margin: 18px 0 0 calc(50% - max(var(--w), 940px) / 2);
+}
+
+/* ------------------------------------------------------------------ the drawing, and its window */
+.station {
+  /* the window of the 1200×600 drawing each layout shows */
+  --vb-x: 0;
+  --vb-y: 0;
+  --vb-w: 1200;
+  --vb-h: 600;
+  position: relative;
+}
+.artBox {
+  position: relative;
+  aspect-ratio: var(--vb-w) / var(--vb-h);
+  overflow: hidden;
+}
+.full {
+  position: absolute;
+  left: calc(var(--vb-x) / var(--vb-w) * -100%);
+  top: calc(var(--vb-y) / var(--vb-h) * -100%);
+  width: calc(1200 / var(--vb-w) * 100%);
+  height: calc(600 / var(--vb-h) * 100%);
+  container-type: inline-size;
+}
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.screen,
+.cookTag {
+  position: absolute;
+}
+/* HTML that sits in the drawing but outside .full (the wall, the card, the cooking note): art
+   coordinates mapped through the window, in units of the station's width */
+.station {
+  container-type: inline-size;
+}
+.panel,
+.card,
+.cookNote {
+  position: absolute;
+  left: calc((var(--ax) - var(--vb-x)) / var(--vb-w) * 100cqw);
+  top: calc((var(--ay) - var(--vb-y)) / var(--vb-w) * 100cqw);
+  width: calc(var(--aw) / var(--vb-w) * 100cqw);
+}
+.panel {
+  height: calc(var(--ah) / var(--vb-w) * 100cqw);
+}
+/* the card grows upwards from the desk if its text needs room */
+.card {
+  top: auto;
+  bottom: calc((var(--vb-y) + var(--vb-h) - var(--ay) - var(--ah)) / var(--vb-w) * 100cqw);
+  min-height: calc(var(--ah) / var(--vb-w) * 100cqw);
+}
+
+.paper {
+  fill: var(--paper);
+}
+.line {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.78;
+}
+.heavy {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hatch {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 0.55;
+  stroke-linecap: round;
+  opacity: 0.34;
+}
+.hatch[data-tone="mid"] {
+  opacity: 0.5;
+}
+.hatch[data-tone="dark"] {
+  stroke-width: 0.7;
+  opacity: 0.72;
+}
+.glassFill {
+  fill: var(--glass);
+}
+.glass .hatch {
+  stroke: #000;
+  opacity: 0.35;
+}
+.glint {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.18;
+}
+/* his head: glancing at the wall while he waits, to the screen when a project is on it */
+.head {
+  transform-box: view-box;
+  rotate: -5deg;
+  transition: rotate 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.wall[data-look="screen"] .head {
+  rotate: 3deg;
+}
+
+/* ------------------------------------------------------------------ the Project Wall (in its drawn panel) */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0.6% 1.4% 0;
+}
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.panelTitle {
+  margin: 0;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--pencil-ink);
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+.tab {
+  min-height: 26px;
+  padding: 2px 10px;
+  border: 1px solid rgba(41, 40, 36, 0.35);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--pencil-ink);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.tab:hover {
+  background: rgba(232, 201, 155, 0.35);
+}
+.tab[aria-pressed="true"] {
+  background: var(--graphite);
+  border-color: var(--graphite);
+  color: var(--paper);
+}
+.tab:focus-visible {
+  outline: 2px solid var(--terracotta-ink);
+  outline-offset: 2px;
+}
+.tabCount {
+  opacity: 0.75;
+}
+.frames {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 6% 5%;
+  margin: 0;
+  padding: 2% 2% 3%;
+  list-style: none;
+  min-height: 0;
+}
+.slot,
+.empty {
+  min-width: 0;
+  min-height: 0;
+}
+/* an empty hook on a page that is not full: the wall keeps its rhythm */
+.empty {
+  display: grid;
+  place-items: start center;
+}
+.empty::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: 6px;
+  border: 1.2px solid rgba(41, 40, 36, 0.35);
+  border-radius: 50%;
+}
+.frame {
+  --lift: 0px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.canvas {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  max-width: 100%;
+  padding: 8%;
+  background: #f8f5ee;
+  box-shadow:
+    0 0 0 1.3px rgba(41, 40, 36, 0.82),
+    0 0 0 5px var(--paper),
+    0 0 0 6px rgba(41, 40, 36, 0.38),
+    0 calc(8px + var(--lift)) 14px -11px rgba(41, 40, 36, calc(0.35 + var(--lift) / 30px));
+  translate: 0 calc(var(--lift) * -1);
+  transition:
+    translate 0.3s cubic-bezier(0.3, 0.7, 0.3, 1),
+    box-shadow 0.3s ease,
+    background-color 0.35s ease;
+}
+.label {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 9px;
+  white-space: nowrap;
+}
+.num {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--pencil-ink);
+  transition: color 0.3s ease;
+}
+.title {
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: clamp(13px, 1.1vw, 15.5px);
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.frame:hover,
+.frame:focus-visible,
+.frame[data-active] {
+  --lift: 3px;
+}
+.frame:focus-visible {
+  outline: none;
+}
+.frame:focus-visible .canvas {
+  outline: 2px solid var(--terracotta-ink);
+  outline-offset: 8px;
+}
+.frame:hover .wash,
+.frame:focus-visible .wash {
+  opacity: 0.2;
+}
+.frame:hover .washSun,
+.frame:focus-visible .washSun,
+.frame[data-active] .washSun {
+  opacity: 0.9;
+}
+.frame:hover .title,
+.frame:focus-visible .title,
+.frame[data-active] .title {
+  color: var(--terracotta-ink);
+}
+.frame:hover .num,
+.frame:focus-visible .num,
+.frame[data-active] .num {
+  color: var(--terracotta-ink);
+}
+.frame:hover .canvas,
+.frame:focus-visible .canvas {
+  background: #fbf3e6;
+}
+/* chosen: the frame lights up (warm light, terracotta moulding) */
+.frame[data-active] .canvas {
+  background: radial-gradient(80% 90% at 50% 0%, #fde9c8, #f9eedd 70%);
+  box-shadow:
+    0 0 0 1.6px var(--terracotta-ink),
+    0 0 0 5px var(--paper),
+    0 0 0 6px rgba(142, 82, 56, 0.55),
+    0 0 26px 2px rgba(232, 201, 155, 0.7),
+    0 12px 20px -12px rgba(142, 82, 56, 0.6);
+}
+.frame[data-active] .title {
+  font-weight: 600;
+}
+.frame[data-active] .wash {
+  opacity: 0.32;
+}
+.frame[data-active] .ink {
+  stroke: #6b3d29;
+}
+
+/* ------------------------------------------------------------------ the card on the desk */
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 10px 12px 11px;
+  background: #fbf7ee;
+  border: 1px solid rgba(41, 40, 36, 0.32);
+  box-shadow:
+    2px 3px 0 rgba(41, 40, 36, 0.08),
+    0 14px 24px -16px rgba(41, 40, 36, 0.55);
+  rotate: -1.2deg;
+}
+.card::before {
+  /* a strip of tape */
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 46px;
+  height: 14px;
+  translate: -50% 0;
+  rotate: 3deg;
+  background: rgba(232, 201, 155, 0.75);
+}
+.cardIn {
+  animation: screenIn 0.35s ease both;
+}
+.cardIdle {
+  margin: 0;
+  font-family: var(--font-caveat), cursive;
+  font-size: 20px;
+  line-height: 1.15;
+  color: var(--terracotta-ink);
+}
+.cardKicker {
+  margin: 0;
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--pencil-ink);
+}
+.cardKicker span {
+  margin-right: 4px;
+  font-weight: 600;
+  color: var(--terracotta-ink);
+}
+.cardName {
+  margin: 2px 0 2px;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.cardLine {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.cardMeta {
+  margin: 4px 0 8px;
+  font-size: 11px;
+  color: var(--pencil-ink);
+}
+.explore {
+  align-self: flex-start;
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  font-size: 11.5px !important;
+}
+
+/* the pinned note */
+.cookTag {
+  display: grid;
+  place-content: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 1px;
+  background: #f3e3b9;
+  box-shadow:
+    0 1px 0 rgba(41, 40, 36, 0.25),
+    0 6px 10px -8px rgba(41, 40, 36, 0.6);
+  rotate: -3deg;
+  font-family: var(--font-caveat), cursive;
+  font-size: clamp(14px, 1.5cqw, 20px);
+  line-height: 1;
+  color: var(--graphite);
+  cursor: pointer;
+  transition:
+    rotate 0.25s ease,
+    background-color 0.25s ease;
+}
+.cookTag:hover,
+.cookTag[aria-expanded="true"] {
+  rotate: 0deg;
+  background: #f1d6a4;
+}
+.cookTag:focus-visible {
+  outline: 2px solid var(--terracotta-ink);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ the screen */
+.screen {
+  overflow: hidden;
+  background: var(--glass);
+  border-radius: 1px;
+}
+.idle {
+  position: absolute;
+  inset: auto 0 10%;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-caveat), cursive;
+  font-size: clamp(13px, 2.2cqw, 20px);
+  color: rgba(244, 240, 230, 0.62);
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  background: #f7f4ec;
+  animation: screenIn 0.38s ease both;
+}
+@keyframes screenIn {
+  from {
+    opacity: 0;
+  }
+}
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(#fff8ea, #fff8ea) center / 100% 2px no-repeat;
+  animation: switchOn 0.5s ease-out both;
+}
+@keyframes switchOn {
+  0% {
+    background-size: 0% 2px;
+    opacity: 1;
+  }
+  35% {
+    background-size: 100% 2px;
+    opacity: 1;
+  }
+  70% {
+    background-size: 100% 100%;
+    opacity: 0.55;
+  }
+  100% {
+    background-size: 100% 100%;
+    opacity: 0;
+  }
+}
+.dots {
+  display: flex;
+  gap: 3px;
+}
+.dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d8735f;
+}
+.dots i:nth-child(2) {
+  background: #dfb450;
+}
+.dots i:nth-child(3) {
+  background: #78b36a;
+}
+.app,
+.term {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.appBar,
+.termBar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 15px;
+  padding: 0 6px;
+  background: #e6e0d3;
+  border-bottom: 1px solid rgba(41, 40, 36, 0.14);
+  font-size: 8.5px;
+  color: #5b574e;
+}
+.appAddress {
+  flex: 1;
+  margin-right: 23px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.7);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.appShot {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.shotTop {
+  object-fit: cover;
+  object-position: top center;
+}
+.shotContain {
+  object-fit: contain;
+  object-position: left top;
+}
+.phones {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5%;
+  padding: 5% 6%;
+  background: linear-gradient(160deg, #efe8da, #e2d7c4);
+}
+.phone {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 9 / 19;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1a1510;
+  box-shadow:
+    0 0 0 2px #2a2824,
+    0 6px 14px -6px rgba(0, 0, 0, 0.5);
+  translate: 0 calc((var(--i) - 1) * -3%);
+}
+.term {
+  background: #0a0d14;
+}
+.termBar {
+  background: #2b2a2e;
+  color: #b9b6ae;
+  border-bottom-color: #000;
+}
+.termBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2%;
+  padding: 2% 2.5%;
+  overflow: hidden;
+}
+.termShot {
+  position: relative;
+  width: 100%;
+  flex: none;
+}
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 8%;
+  text-align: center;
+  background: var(--paper);
+}
+.placeholder .symbol {
+  width: 30%;
+}
+.phName {
+  margin: 0;
+  font-family: var(--font-grotesk), sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+}
+.phLine,
+.phNote {
+  margin: 0;
+  font-size: 11px;
+  color: var(--pencil-ink);
+}
+.phNote {
+  font-family: var(--font-caveat), cursive;
+  font-size: 14px;
+}
+
+
+.cookNote {
+  position: absolute;
+  right: 2%;
+  bottom: 6%;
+  z-index: 5;
+  width: min(300px, 92%);
+  padding: 18px 20px 20px;
+  background: #fbf6ea;
+  border: 1px solid rgba(41, 40, 36, 0.3);
+  box-shadow: 0 18px 40px -22px rgba(41, 40, 36, 0.6);
+  rotate: 1deg;
+  animation: noteIn 0.3s ease both;
+}
+@keyframes noteIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.cookKicker {
+  margin: 0 0 8px;
+  font-family: var(--font-grotesk), sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--terracotta-ink);
+  outline: none;
+}
+.cookLine {
+  margin: 0 0 2px;
+  font-family: var(--font-caveat), cursive;
+  font-size: 23px;
+  line-height: 1.15;
+}
+.cookCall {
+  margin: 12px 0 14px;
+  font-family: var(--font-grotesk), sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+.cookGo,
+.explore {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--graphite);
+  color: var(--paper);
+  font-family: var(--font-grotesk), sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    translate 0.2s ease;
+}
+.cookGo:hover,
+.explore:hover {
+  background: var(--terracotta-ink);
+  translate: 0 -1px;
+}
+.cookGo:focus-visible,
+.explore:focus-visible {
+  outline: 2px solid var(--terracotta-ink);
+  outline-offset: 3px;
+}
+
+
+/* the drawings in the frames */
+.symbol {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ink,
+.soft {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.35s ease;
+}
+.soft {
+  stroke: var(--pencil);
+  stroke-width: 1.1;
+}
+.letter {
+  font-family: var(--font-caveat), cursive;
+  font-size: 18px;
+  fill: var(--graphite);
+}
+.wash,
+.washSun {
+  fill: var(--warm);
+  stroke: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.washSun {
+  fill: var(--sun);
+}
+.symbol [data-move] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+
+/* each drawing's small movement: once on hover, once more when chosen */
+.frame:hover [data-move],
+.frame:focus-visible [data-move] {
+  animation: var(--move) 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) 1;
+}
+.frame[data-active] [data-move] {
+  animation: var(--move) 1.1s cubic-bezier(0.3, 0.7, 0.3, 1) 1;
+}
+.symbol [data-move="train"] {
+  --move: train;
+}
+.symbol [data-move="tickets"] {
+  --move: drop;
+}
+.symbol [data-move="bubble"],
+.symbol [data-move="heart"] {
+  --move: pop;
+}
+.symbol [data-move="receipt"] {
+  --move: print;
+}
+.symbol [data-move="letters"] {
+  --move: rise;
+}
+.symbol [data-move="globe"] {
+  --move: spinX;
+}
+.symbol [data-move="waves"] {
+  --move: pulse;
+}
+.symbol [data-move="gavel"] {
+  --move: tap;
+  transform-origin: 70% 70%;
+}
+.symbol [data-move="hand"] {
+  --move: sweep;
+  transform-origin: 50% 100%;
+}
+.symbol [data-move="cursor"] {
+  --move: blink;
+}
+.symbol [data-move="pencil"] {
+  --move: scrawl;
+}
+@keyframes train {
+  40% {
+    transform: translateX(7px);
+  }
+}
+@keyframes drop {
+  30% {
+    transform: translateY(-4px);
+  }
+  60% {
+    transform: translateY(1px);
+  }
+}
+@keyframes pop {
+  40% {
+    transform: scale(1.14);
+  }
+}
+@keyframes print {
+  45% {
+    transform: translateY(5px);
+  }
+}
+@keyframes rise {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes spinX {
+  50% {
+    transform: scaleX(0.86);
+  }
+}
+@keyframes pulse {
+  40% {
+    transform: scale(1.12);
+    opacity: 0.6;
+  }
+}
+@keyframes tap {
+  30% {
+    transform: rotate(-18deg);
+  }
+  55% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes sweep {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes blink {
+  25%,
+  75% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes scrawl {
+  30% {
+    transform: translate(-4px, 2px);
+  }
+  60% {
+    transform: translate(2px, -1px);
+  }
+}
+
+
+/* the cooking note opens under the pinned tag */
+.cookNote {
+  right: auto;
+  bottom: auto;
+  width: min(300px, 86vw);
+  rotate: -0.6deg;
+}
+
+/* ------------------------------------------------------------------ below the desktop: the workstation, then the card, then the wall */
+@media (max-width: 1023px) {
+  main:has(> .wall) {
+    display: block;
+  }
+  main:has(> .wall) > h1 {
+    font-size: clamp(40px, 9vw, 64px);
+  }
+  .wall {
+    --w: calc(100vw - 32px);
+    width: var(--w);
+    margin-left: calc(50% - var(--w) / 2);
+  }
+  /* over his shoulder: the note, his head, the monitor, his hands on the keys */
+  .station {
+    --vb-x: 576;
+    --vb-y: 90;
+    --vb-w: 624;
+    --vb-h: 416;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .artBox {
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(41, 40, 36, 0.18);
+  }
+  .artBox {
+    order: 1;
+  }
+  .card {
+    order: 2;
+  }
+  .panel {
+    order: 3;
+  }
+  .card:has(.cardIdle) {
+    display: none;
+  }
+  .card,
+  .panel {
+    position: relative;
+    left: auto;
+    top: auto;
+    bottom: auto;
+    width: auto;
+    height: auto;
+    min-height: 0;
+  }
+  .card {
+    rotate: none;
+    padding: 16px 18px 18px;
+  }
+  .card::before {
+    display: none;
+  }
+  .cardName {
+    font-size: 21px;
+  }
+  .cardLine {
+    font-size: 14.5px;
+  }
+  .explore {
+    min-height: 44px !important;
+    padding: 0 18px !important;
+    font-size: 12.5px !important;
+  }
+  .panel {
+    gap: 10px;
+    padding: 16px 16px 6px;
+    border: 1.4px solid rgba(41, 40, 36, 0.8);
+    box-shadow:
+      inset 0 0 0 6px var(--paper),
+      inset 0 0 0 7px rgba(41, 40, 36, 0.35);
+  }
+  .panelHead {
+    padding: 4px 6px 0;
+  }
+  .tab {
+    min-height: 34px;
+    font-size: 12.5px;
+  }
+  .empty {
+    display: none;
+  }
+  .frames {
+    grid-template-rows: none;
+    gap: 26px 18px;
+    padding: 10px 8px 22px;
+  }
+  .canvas {
+    height: auto;
+    width: calc(100% - 12px);
+    margin-top: 6px;
+  }
+  .label {
+    margin-top: 14px;
+  }
+  .title {
+    font-size: 15px;
+  }
+  .cookTag {
+    font-size: clamp(13px, 2.4cqw, 18px);
+  }
+}
+@media (max-width: 639px) {
+  .wall {
+    --w: calc(100vw - 24px);
+  }
+  .station {
+    gap: 14px;
+  }
+  .frames {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+  }
+  .panelHead {
+    flex-wrap: wrap;
+  }
+  .label {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .head,
+  .canvas,
+  .cookTag {
+    transition: none;
+  }
+  .symbol [data-move] {
+    animation: none !important;
+  }
+  .flash {
+    display: none;
+  }
+  .layer,
+  .cardIn,
+  .cookNote {
+    animation: none;
+  }
+}

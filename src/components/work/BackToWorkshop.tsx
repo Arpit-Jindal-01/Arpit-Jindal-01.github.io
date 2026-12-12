@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 
-/** Matches DRAWER_KEY in studio/Studio.tsx: the workshop puts this project back on the bench. */
+/** Matches BACK_KEY in wall/ProjectWall.tsx: the Work room puts this project back on the screen. */
 const DRAWER_KEY = "c2-work-drawer";
 
-/** From a project's notebook, back to the Work room (with that project on the bench), not the corridor. */
+/** From a case study, back to the Work room (with that project on the screen), not the corridor. */
 export function BackToWorkshop({ slug, className, label, children }: { slug: string; className?: string; label?: string; children: React.ReactNode }) {
   return (
     <Link
