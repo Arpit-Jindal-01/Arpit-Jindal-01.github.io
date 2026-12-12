@@ -23,3 +23,16 @@ const walk = (dir) => {
 };
 walk(out);
 console.log(`postbuild: removed next-size-adjust from ${n} pages`);
+
+// GitHub Pages serves /work from work.html, but /work/ (and every other path with a trailing
+// slash) looks for work/index.html and gets the 404 page. A tiny script at the very top of
+// 404.html sends such a visit to the same address without the slash, keeping ?query and #hash.
+// A real page never reaches 404.html, and a missing one without the slash just lands here again,
+// so it cannot loop.
+const notFound = path.join(out, "404.html");
+const fix = `<script>(function(l){var p=l.pathname;if(p.length>1&&p.slice(-1)==="/"){l.replace(p.replace(/\\/+$/,"")+l.search+l.hash)}})(location)</script>`;
+const h = readFileSync(notFound, "utf8");
+if (!h.includes(fix)) {
+  writeFileSync(notFound, h.replace(/<head>/, "<head>" + fix));
+  console.log("postbuild: 404.html drops a trailing slash");
+}
