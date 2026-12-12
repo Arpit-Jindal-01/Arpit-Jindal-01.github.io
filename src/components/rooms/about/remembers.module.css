@@ -801,3 +801,15 @@
 .pinCard {
   pointer-events: none;
 }
+
+/* touch: each year pin gets a finger-sized target above and below (neighbours sit side by side) */
+@media (pointer: coarse) {
+  .pin {
+    position: relative;
+  }
+  .pin::after {
+    content: "";
+    position: absolute;
+    inset: -13px -2px;
+  }
+}

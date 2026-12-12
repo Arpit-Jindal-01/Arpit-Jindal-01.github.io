@@ -57,3 +57,16 @@
     font-size: 12px;
   }
 }
+
+/* touch screens: the links get a full-size tap target (the text itself does not move) */
+@media (pointer: coarse) {
+  .list a {
+    display: inline-block;
+    padding: 12px 0;
+    margin: -6px 0;
+  }
+  .footer[data-home] .list a {
+    padding: 10px 0;
+    margin: -8px 0;
+  }
+}

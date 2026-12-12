@@ -69,14 +69,14 @@ export function SiteHeader() {
           ) : (
             inRoom && (
               <Link href="/" className={styles.back} onClick={back}>
-                <span aria-hidden="true">←</span> Back to corridor
+                <span aria-hidden="true">←</span> <span className={styles.backLong}>Back to </span>corridor
               </Link>
             )
           )}
         </div>
         <div className={styles.right}>
           <SoundToggle />
-          <Link href="/quick" className={styles.quick} aria-current={path === "/quick" ? "page" : undefined}>
+          <Link href="/quick" className={styles.quick} data-in-room={inRoom || undefined} aria-current={path === "/quick" ? "page" : undefined}>
             Quick view
           </Link>
           <a href={RESUME_HREF} className={styles.pill} target="_blank" rel="noopener">

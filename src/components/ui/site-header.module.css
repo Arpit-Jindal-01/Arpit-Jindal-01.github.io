@@ -159,15 +159,6 @@
     padding: 0 12px;
   }
 }
-@media (max-width: 380px) {
-  .back {
-    font-size: 0;
-    gap: 0;
-  }
-  .back span {
-    font-size: 16px;
-  }
-}
 
 /* In rooms the page scrolls under the bar: give it a sheet of paper to sit on. */
 .bar[data-room] {
@@ -200,8 +191,18 @@
 }
 
 /* "Back to workshop" (in a project's notebook): just "workshop" on narrow phones */
-@media (max-width: 420px) {
+/* phones: "← Corridor" on one line, and in rooms Quick view lives in the menu, so the bar never wraps */
+.back,
+.quick {
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
   .backLong {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .quick[data-in-room] {
     display: none;
   }
 }

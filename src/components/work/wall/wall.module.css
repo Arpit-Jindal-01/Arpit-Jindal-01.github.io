@@ -1704,3 +1704,12 @@ main:has(> .wall) > p:nth-of-type(3) {
 .logoCover {
   object-position: center;
 }
+
+/* touch: the drawer label takes a full-size tap without growing in the drawing */
+@media (pointer: coarse) {
+  .cookTag::after {
+    content: "";
+    position: absolute;
+    inset: -8px -4px;
+  }
+}

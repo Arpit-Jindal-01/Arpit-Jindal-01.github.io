@@ -1381,3 +1381,12 @@
 .bigPaper[data-invite] .bigSheet {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--terracotta) 55%, transparent), 0 0 26px 6px rgba(232, 180, 120, 0.45);
 }
+
+/* touch: the copy pill keeps its size on the paper but takes a full-size tap */
+@media (pointer: coarse) {
+  .copy::after {
+    content: "";
+    position: absolute;
+    inset: -10px -6px;
+  }
+}
