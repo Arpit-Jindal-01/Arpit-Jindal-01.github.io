@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 /** The site's public address. SITE_URL overrides it (set it when a custom domain is added). */
-export const SITE_URL = (process.env.SITE_URL ?? "https://arpit-jindal-01.github.io").replace(/\/$/, "");
+export const SITE_URL = (process.env.SITE_URL ?? "https://arpitdev.live").replace(/\/$/, "");
 
 /** The shared card: the corridor in pencil, the name and the positioning line (public/og-image.png). */
 const CARD = { url: "/og-image.png", width: 1200, height: 630, alt: "Arpit Jindal: a pencil-drawn corridor of doors, with the line “Full-stack developer who ships real products”." };

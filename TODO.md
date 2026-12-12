@@ -26,10 +26,10 @@ Sangam keep only their live links.
 
 ## Domain
 
-- [ ] **Custom domain.** Arpit will say when. Still on arpit-jindal-01.github.io. When a domain is bought, tell Claude the
-      name: it adds `public/CNAME`, sets the DNS records (four A records 185.199.108.153,
-      185.199.109.153, 185.199.110.153, 185.199.111.153 and a `www` CNAME to
-      arpit-jindal-01.github.io) and switches `SITE_URL` in the Pages workflow.
+- [x] **Custom domain.** arpitdev.live (registered at name.com, expires 12 Dec 2027). `public/CNAME` holds it,
+      `SITE_URL` in `src/data/seo.ts` defaults to https://arpitdev.live, and the name.com DNS has four A records
+      (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153) plus a `www` CNAME to
+      arpit-jindal-01.github.io. The old arpit-jindal-01.github.io address redirects to it.
 
 ## Copy
 
